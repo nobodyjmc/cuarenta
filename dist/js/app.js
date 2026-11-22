@@ -2,6 +2,7 @@ import { applyMove, createDeck, DEFAULT_BOT_NAME, legalMoves, publicView } from 
 import { chooseBotMove } from './bot.js';
 import { cardSvg, cardBackSvg, cardLabel } from './cards.js';
 import { startCartonCount } from './carton.js';
+import { renderCaptureScene } from './capture-scene.js';
 import { playCardSound } from './card-sounds.js';
 import { LocalSession, FELT_THEMES, loadPreferences, savePreferences } from './session.js';
 import { createTutorialLessons } from './tutorial.js';
@@ -563,19 +564,25 @@ function scheduleBot(delay = 0) {
   }, Math.max(delay, prefs.quickBot || prefs.reducedMotion ? 280 : 1000));
 }
 
-function showPlayImpact(view, move) {
+function showPlayImpact(view, move, actor) {
   const win = view.status === 'finished';
-  const roundWin = win && ['ronda-victory', 'ronda-fall'].includes(view.lastEvent?.kind);
-  if (!win && !move?.fall) return 0;
-  const kind = roundWin ? 'ronda' : win ? 'win' : 'fall';
+  const board = app.querySelector('.game-table');
+  if ((move?.fall || move?.clean) && (!win || ['victory', 'ronda-fall'].includes(view.lastEvent?.kind))) {
+    return renderCaptureScene(board, move, impactCards, {
+      own: actor === viewer, name: view.players[actor].name, animated: animateTable(), victory: win,
+      rondaVictory: win && view.lastEvent?.kind === 'ronda-fall',
+    });
+  }
+  if (!win) return 0;
+  const roundWin = ['ronda-victory', 'ronda-fall'].includes(view.lastEvent?.kind);
   const caption = roundWin
     ? (view.lastEvent.kind === 'ronda-fall' ? '¡Caída a la ronda!' : '¡Ronda ganadora!')
-    : win ? '¡Partida ganada!' : move.clean ? '¡Caída y limpia!' : '¡Caída!';
+    : '¡Partida ganada!';
   const cardId = view.lastEvent?.kind === 'ronda-victory'
     ? (locked ? undefined : view.rondas?.[view.winner]?.cardIds[0])
     : view.lastEvent?.kind === 'four-kind' ? undefined : move?.cardId;
   const card = impactCards.get(cardId);
-  return renderImpact(app.querySelector('.game-table'), kind, caption, card);
+  return renderImpact(board, roundWin ? 'ronda' : 'win', caption, card);
 }
 
 const animateTable = () => !document.hidden && !prefs.reducedMotion && !systemReducedMotion.matches;
@@ -600,11 +607,11 @@ function renderImpact(target, kind, caption, card) {
   return 1080;
 }
 
-function presentGameStatus(move) {
+function presentGameStatus(move, actor) {
   const view = getView();
   if (!view || modal.open) return;
   if (!move && view.status === 'finished') playSound('win');
-  const delay = showPlayImpact(view, move);
+  const delay = showPlayImpact(view, move, actor);
   if (view.status === 'playing') {
     const dealing = app.querySelector('.game-table.is-dealing') && animateTable();
     scheduleBot(Math.max(delay, dealing ? 660 : 0));
@@ -621,11 +628,11 @@ function presentGameStatus(move) {
 }
 
 function renderCapture(move, actor, center = app.querySelector('.table-center')) {
-  if (!center || !move || move.fall || !move.captureIds.length) return 0;
+  if (!center || !move || move.fall || move.clean || !move.captureIds.length) return 0;
   const receipt = document.createElement('span');
   receipt.className = 'capture-receipt';
   receipt.setAttribute('aria-hidden', 'true');
-  receipt.innerHTML = `${icon('cards')} ${move.clean ? '¡Limpia! · ' : ''}+${move.captureIds.length + 1} cartas`;
+  receipt.innerHTML = `${icon('cards')} +${move.captureIds.length + 1} cartas`;
   center.append(receipt);
   const animated = animateTable();
   if (animated) {
@@ -652,7 +659,7 @@ function afterMove(move, actor) {
   pendingCardArrival = !locked && move.captureIds.length === 0;
   render(260);
   if (!locked && v.status === 'playing') renderCapture(move, actor);
-  presentGameStatus(locked ? undefined : move);
+  presentGameStatus(locked ? undefined : move, actor);
 }
 
 function startGame(options) {
@@ -1305,11 +1312,28 @@ function playPracticeMove(move, playerId) {
   const dealing = next.deal !== previous.deal;
   if (dealing) playSound('deal');
   else playMoveSound(move, next.status === 'finished');
+  const sceneOptions = {
+    own: playerId === 0, name: next.players[playerId].name, animated: animateTable(),
+    victory: next.status === 'finished' && next.winner === playerId,
+    rondaVictory: next.lastEvent?.kind === 'ronda-fall',
+  };
+  if (next.status !== 'playing' && (next.status === 'round-end' || ['victory', 'ronda-fall'].includes(next.lastEvent?.kind))) {
+    const board = modal.querySelector('.practice-game .game-table');
+    const delay = renderCaptureScene(board, move, impactCards, sceneOptions);
+    if (delay) {
+      for (const button of modal.querySelectorAll('.practice-game button')) button.disabled = true;
+      setTimeout(() => {
+        if (board.isConnected && modal.open && modalKind === 'practice' && practice.state === next) showPractice(focus);
+      }, delay);
+      return;
+    }
+  }
   showPractice(focus, dealing);
-  schedulePracticeReply();
+  const delay = next.status === 'playing' ? renderCaptureScene(modal.querySelector('.game-table'), move, impactCards, sceneOptions) : 0;
+  schedulePracticeReply(delay);
 }
 
-function schedulePracticeReply() {
+function schedulePracticeReply(delay = 0) {
   cancelPracticeReply();
   if (!modal.open || modalKind !== 'practice' || document.hidden ||
       practice.state.status !== 'playing' || practice.state.turn !== 1) return;
@@ -1318,7 +1342,7 @@ function schedulePracticeReply() {
     if (!modal.open || modalKind !== 'practice' || document.hidden) return;
     const reply = choosePracticeReply(practice.state);
     if (reply) playPracticeMove(reply, 1);
-  }, prefs.quickBot ? 250 : 500);
+  }, Math.max(delay, prefs.quickBot ? 250 : 500));
 }
 
 function resetTutorialAttempt() {
@@ -1514,12 +1538,17 @@ function checkTutorialAnswer(answerId) {
   const move = answer.after?.move;
   if (move) playMoveSound(move, win);
   else if (win) playSound('win');
-  const fall = move?.fall;
-  const label = special ? '¡Ronda ganadora!' : win ? '¡Cierre perfecto!' : move?.clean ? '¡Caída y limpia!' : '¡Caída!';
   const board = modal.querySelector('.tutorial-board');
-  const duration = win || fall
-    ? renderImpact(board, special ? 'ronda' : win ? 'win' : 'fall', label, impactCards.get(move?.cardId))
-    : renderCapture(move, 0, board);
+  let duration = 0;
+  if (move?.fall || move?.clean) {
+    duration = renderCaptureScene(board, move, impactCards, {
+      own: true, name: 'Tú', animated: animateTable(), victory: win, rondaVictory: event === 'ronda-fall',
+    });
+  } else if (win) {
+    duration = renderImpact(board, special ? 'ronda' : 'win', special ? '¡Ronda ganadora!' : '¡Cierre perfecto!', impactCards.get(move?.cardId));
+  } else {
+    duration = renderCapture(move, 0, board);
+  }
   if (duration && (board.offsetTop < modal.scrollTop || board.offsetTop + board.offsetHeight > modal.scrollTop + modal.clientHeight)) {
     modal.scrollTop = Math.max(0, board.offsetTop - 12);
   }
@@ -1642,7 +1671,7 @@ function handleAction(target) {
     render();
     if (effect) {
       renderCapture(effect.move, effect.actor);
-      presentGameStatus(effect.move);
+      presentGameStatus(effect.move, effect.actor);
     }
     announce(`Turno de ${v.players[viewer].name}.`);
   }

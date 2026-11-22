@@ -6262,6 +6262,201 @@ svg.aside-panel-icon {
   #modal[data-kind="practice"] .city-frontispiece { max-height: 9dvh; }
 }
 
+/* Reprise the actual capture on the cloth, in the direction of the player's seat. */
+.capture-scene {
+  --fx-gold: #e8bf77;
+  --arrival: 128%;
+  --withdraw: 130%;
+  --sweep-start: 0ms;
+  --scene-time: 1050ms;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  isolation: isolate;
+  container: capture-board / size;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.capture-scene[data-kind="clean"] { --scene-time: 1180ms; }
+.capture-scene[data-kind="combo"] { --scene-time: 1550ms; --sweep-start: 460ms; }
+.capture-scene[data-side="rival"] { --arrival: -128%; --withdraw: -130%; }
+.capture-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 49%, #100c08ed 0%, #120e0be6 18%, #110d0bc2 53%, #100c0878 100%);
+}
+.game-table:has(.capture-scene) .empty-table { visibility: hidden; }
+.capture-art {
+  --fx-card: clamp(24px, min(19cqw, 37cqh), 96px);
+  position: relative;
+  width: 96%;
+  height: clamp(38px, 61cqh, 165px);
+  display: grid;
+  place-items: center;
+}
+.capture-pair, .capture-sweep {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.capture-strike, .capture-target, .capture-slip {
+  grid-area: 1 / 1;
+  width: var(--fx-card);
+  aspect-ratio: 100 / 144;
+  min-width: 0;
+  transform-origin: 48% 72%;
+}
+.capture-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6%;
+  box-shadow: 0 2px 5px #0b08088a;
+}
+.capture-target { transform: translate(-24%, -3%) rotate(-9deg); }
+.capture-strike { transform: translate(24%, 3%) rotate(7deg); }
+.capture-slip {
+  --fan-x: calc(var(--spread, 0) * min(28cqw, 137px));
+  --fan-r: calc(var(--spread, 0) * 13deg);
+  transform: translateX(var(--fan-x)) rotate(var(--fan-r));
+}
+.capture-scene[data-kind="combo"] .capture-sweep { opacity: 0; }
+.capture-caption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 2cqw, 13px);
+  max-width: 94%;
+  margin: 3px 0 0;
+  padding: 4px clamp(10px, 3cqw, 18px) 5px;
+  border: 3px double #554023;
+  border-radius: 3px;
+  background: #f3e3ba;
+  color: #301e12;
+  box-shadow: 0 2px 6px #110b0885;
+  text-align: center;
+}
+.capture-caption strong {
+  font: italic 700 clamp(17px, min(7cqw, 11cqh), 32px)/1 Georgia, serif;
+  text-wrap: balance;
+}
+.capture-caption span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-inline-start: clamp(6px, 1.6cqw, 10px);
+  border-inline-start: 1px solid #a58a57;
+  color: #56361d;
+  font: 750 clamp(11px, 3.1cqw, 16px)/1.1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.capture-caption span:empty { display: none; }
+.capture-scene[data-static="true"] {
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+.capture-scene[data-static="true"] .capture-caption {
+  margin: 4px;
+  padding: 3px 8px;
+  animation: none;
+}
+.capture-scene[data-static="true"] .capture-caption strong { font-size: clamp(14px, 4cqw, 20px); }
+.capture-scene[data-static="true"] .capture-caption span { font-size: 12px; }
+
+/* A double ink impression marks the contact. A shallow gilded arc follows the sweep. */
+.capture-art::before, .capture-sweep::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.capture-art::before {
+  width: calc(var(--fx-card) * 1.93);
+  height: calc(var(--fx-card) * 1.13);
+  border: 3px double var(--fx-gold);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+}
+.capture-sweep::after {
+  width: min(77%, 340px);
+  height: 64%;
+  border-block-end: 2px solid var(--fx-gold);
+  border-radius: 50%;
+  transform: rotate(-8deg);
+}
+@keyframes capture-vignette {
+  from { opacity: .35; }
+  13%, 80% { opacity: 1; }
+  to { opacity: .28; }
+}
+@keyframes capture-strike {
+  from { opacity: 0; transform: translate(63%, var(--arrival)) rotate(23deg) scale(1.12); }
+  68% { opacity: 1; transform: translate(18%, -1%) rotate(5deg) scale(.96); }
+  to { transform: translate(24%, 3%) rotate(7deg); }
+}
+@keyframes capture-pressure {
+  from { opacity: 0; transform: rotate(-12deg) scale(.69); }
+  22% { opacity: .95; }
+  to { opacity: 0; transform: rotate(-12deg) scale(1.49); }
+}
+@keyframes capture-lift-pair {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(7%) scale(.9); }
+}
+@keyframes capture-show-fan {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes capture-gather {
+  0%, 23% { transform: translateX(var(--fan-x)) rotate(var(--fan-r)); opacity: 1; }
+  59%, 67% { transform: translate(4%, -2%) rotate(-5deg); opacity: 1; }
+  to { transform: translate(42%, var(--withdraw)) rotate(12deg) scale(.81); opacity: 0; }
+}
+@keyframes capture-sweep-trace {
+  from { opacity: 0; transform: rotate(-8deg) scaleX(.66); }
+  40% { opacity: .84; }
+  to { opacity: 0; transform: rotate(-2deg) scaleX(1); }
+}
+@keyframes capture-caption-ink {
+  from { opacity: 0; transform: translateY(4px) rotate(-1deg) scale(1.035); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .capture-vignette { animation: capture-vignette var(--scene-time) ease-out both; }
+  :root:not(.reduce-motion) .capture-strike { animation: capture-strike 300ms cubic-bezier(.35,.02,.57,1) both; }
+  :root:not(.reduce-motion) .capture-scene:is([data-kind="fall"], [data-kind="combo"]) .capture-art::before {
+    animation: capture-pressure 420ms 180ms ease-out both;
+  }
+  :root:not(.reduce-motion) .capture-scene[data-kind="combo"] .capture-pair {
+    animation: capture-lift-pair 130ms var(--sweep-start) ease-in forwards;
+  }
+  :root:not(.reduce-motion) .capture-scene[data-kind="combo"] .capture-sweep {
+    animation: capture-show-fan 125ms var(--sweep-start) ease-out forwards;
+  }
+  :root:not(.reduce-motion) .capture-slip {
+    animation: capture-gather 830ms calc(var(--sweep-start) + var(--delay, 0ms)) cubic-bezier(.37,.04,.42,1) both;
+  }
+  :root:not(.reduce-motion) .capture-sweep::after {
+    animation: capture-sweep-trace 480ms calc(var(--sweep-start) + 275ms) ease-out both;
+  }
+  :root:not(.reduce-motion) .capture-scene:not([data-static="true"]) .capture-caption {
+    animation: capture-caption-ink 185ms 90ms ease-out both;
+  }
+}
+@container capture-board (max-height: 115px) {
+  .capture-art { --fx-card: clamp(18px, min(13cqw, 37cqh), 44px); height: 58cqh; }
+  .capture-caption { margin-top: 1px; padding: 2px 8px; }
+  .capture-caption strong { font-size: clamp(12px, 16cqh, 17px); }
+  .capture-caption span { font-size: 11px; }
+}
+
 /* Cartón: the counters and the faces stay on the same two spots as the piles grow. */
 .carton-count {
   --carton-card-width: var(--carton-compact-card, clamp(58px, min(19vw, 17dvh), 102px));
@@ -7692,6 +7887,64 @@ function startCartonCount(root, view, animated, onPileStart) {
 }
 
 return Object.freeze({ "startCartonCount": startCartonCount });
+})();
+
+__cuarentaModules["js/capture-scene.js"] = (() => {
+const { cardSvg: cardSvg } = __cuarentaModules["js/cards.js"];
+
+
+
+const durations = { fall: 1050, clean: 1180, combo: 1550 };
+const captions = { fall: '¡Caída!', clean: '¡Limpia!', combo: '¡Caída y limpia!' };
+
+/** Replay the accepted move using only its played card and its captured table cards. */
+function renderCaptureScene(board, move, deck, { own, name, animated, victory = false, rondaVictory = false }) {
+  if (!board || document.hidden || (!move?.fall && !move?.clean)) return 0;
+  const kind = move.fall && move.clean ? 'combo' : move.fall ? 'fall' : 'clean';
+  const played = deck.get(move.cardId);
+  const captured = move.captureIds.map(id => deck.get(id));
+  if (!played || !captured.length || captured.some(card => !card)) return 0;
+
+  const scene = document.createElement('div');
+  scene.className = 'capture-scene';
+  scene.dataset.kind = kind;
+  scene.dataset.side = own ? 'own' : 'rival';
+  scene.dataset.static = String(!animated);
+  // The table and lesson already announce the move. The replay is decorative.
+  scene.setAttribute('aria-hidden', 'true');
+  if (animated) {
+    const pair = move.fall ? `<div class="capture-pair">
+      <span class="capture-target" data-card="${captured[0].id}">${cardSvg(captured[0])}</span>
+      <span class="capture-strike" data-card="${played.id}">${cardSvg(played)}</span>
+    </div>` : '';
+    let sweep = '';
+    if (move.clean) {
+      const cards = [...captured, played];
+      const slips = cards.map((card, i) => {
+        const position = i / (cards.length - 1);
+        return `<span class="capture-slip" data-card="${card.id}" style="--i:${i};--spread:${(position * 2 - 1).toFixed(3)};--delay:${Math.round(position * 100)}ms">${cardSvg(card)}</span>`;
+      }).join('');
+      sweep = `<div class="capture-sweep">${slips}</div>`;
+    }
+    scene.innerHTML = `<div class="capture-vignette"></div><div class="capture-art">${pair}${sweep}</div>`;
+  }
+  const caption = document.createElement('div');
+  caption.className = 'capture-caption';
+  const title = document.createElement('strong');
+  title.textContent = rondaVictory ? '¡Caída a la ronda!' : captions[kind];
+  const details = document.createElement('span');
+  const points = move.points ? `+${move.points} puntos` : '0 puntos · Regla de 38';
+  details.textContent = victory ? `${name} · ${points} · Victoria` : `${name} · ${points}`;
+  caption.append(title, details);
+  scene.append(caption);
+  board.querySelector('.capture-scene')?.remove();
+  board.append(scene);
+  const duration = animated ? durations[kind] : 700;
+  setTimeout(() => scene.remove(), duration);
+  return duration;
+}
+
+return Object.freeze({ "renderCaptureScene": renderCaptureScene });
 })();
 
 __cuarentaModules["js/card-sound-samples.js"] = (() => {
@@ -9436,6 +9689,7 @@ const { applyMove: applyMove, createDeck: createDeck, DEFAULT_BOT_NAME: DEFAULT_
 const { chooseBotMove: chooseBotMove } = __cuarentaModules["js/bot.js"];
 const { cardSvg: cardSvg, cardBackSvg: cardBackSvg, cardLabel: cardLabel } = __cuarentaModules["js/cards.js"];
 const { startCartonCount: startCartonCount } = __cuarentaModules["js/carton.js"];
+const { renderCaptureScene: renderCaptureScene } = __cuarentaModules["js/capture-scene.js"];
 const { playCardSound: playCardSound } = __cuarentaModules["js/card-sounds.js"];
 const { LocalSession: LocalSession, FELT_THEMES: FELT_THEMES, loadPreferences: loadPreferences, savePreferences: savePreferences } = __cuarentaModules["js/session.js"];
 const { createTutorialLessons: createTutorialLessons } = __cuarentaModules["js/tutorial.js"];
@@ -9444,6 +9698,7 @@ const { MUSIC_TRACKS: MUSIC_TRACKS, TableMusic: TableMusic } = __cuarentaModules
 const { TABLE_CITIES: TABLE_CITIES, tableArt: tableArt } = __cuarentaModules["js/table-art.js"];
 const { COVER_CARDS: COVER_CARDS } = __cuarentaModules["js/home-art.js"];
 const { PrivateTableClient: PrivateTableClient } = __cuarentaModules["js/private-client.js"];
+
 
 
 
@@ -10010,19 +10265,25 @@ function scheduleBot(delay = 0) {
   }, Math.max(delay, prefs.quickBot || prefs.reducedMotion ? 280 : 1000));
 }
 
-function showPlayImpact(view, move) {
+function showPlayImpact(view, move, actor) {
   const win = view.status === 'finished';
-  const roundWin = win && ['ronda-victory', 'ronda-fall'].includes(view.lastEvent?.kind);
-  if (!win && !move?.fall) return 0;
-  const kind = roundWin ? 'ronda' : win ? 'win' : 'fall';
+  const board = app.querySelector('.game-table');
+  if ((move?.fall || move?.clean) && (!win || ['victory', 'ronda-fall'].includes(view.lastEvent?.kind))) {
+    return renderCaptureScene(board, move, impactCards, {
+      own: actor === viewer, name: view.players[actor].name, animated: animateTable(), victory: win,
+      rondaVictory: win && view.lastEvent?.kind === 'ronda-fall',
+    });
+  }
+  if (!win) return 0;
+  const roundWin = ['ronda-victory', 'ronda-fall'].includes(view.lastEvent?.kind);
   const caption = roundWin
     ? (view.lastEvent.kind === 'ronda-fall' ? '¡Caída a la ronda!' : '¡Ronda ganadora!')
-    : win ? '¡Partida ganada!' : move.clean ? '¡Caída y limpia!' : '¡Caída!';
+    : '¡Partida ganada!';
   const cardId = view.lastEvent?.kind === 'ronda-victory'
     ? (locked ? undefined : view.rondas?.[view.winner]?.cardIds[0])
     : view.lastEvent?.kind === 'four-kind' ? undefined : move?.cardId;
   const card = impactCards.get(cardId);
-  return renderImpact(app.querySelector('.game-table'), kind, caption, card);
+  return renderImpact(board, roundWin ? 'ronda' : 'win', caption, card);
 }
 
 const animateTable = () => !document.hidden && !prefs.reducedMotion && !systemReducedMotion.matches;
@@ -10047,11 +10308,11 @@ function renderImpact(target, kind, caption, card) {
   return 1080;
 }
 
-function presentGameStatus(move) {
+function presentGameStatus(move, actor) {
   const view = getView();
   if (!view || modal.open) return;
   if (!move && view.status === 'finished') playSound('win');
-  const delay = showPlayImpact(view, move);
+  const delay = showPlayImpact(view, move, actor);
   if (view.status === 'playing') {
     const dealing = app.querySelector('.game-table.is-dealing') && animateTable();
     scheduleBot(Math.max(delay, dealing ? 660 : 0));
@@ -10068,11 +10329,11 @@ function presentGameStatus(move) {
 }
 
 function renderCapture(move, actor, center = app.querySelector('.table-center')) {
-  if (!center || !move || move.fall || !move.captureIds.length) return 0;
+  if (!center || !move || move.fall || move.clean || !move.captureIds.length) return 0;
   const receipt = document.createElement('span');
   receipt.className = 'capture-receipt';
   receipt.setAttribute('aria-hidden', 'true');
-  receipt.innerHTML = `${icon('cards')} ${move.clean ? '¡Limpia! · ' : ''}+${move.captureIds.length + 1} cartas`;
+  receipt.innerHTML = `${icon('cards')} +${move.captureIds.length + 1} cartas`;
   center.append(receipt);
   const animated = animateTable();
   if (animated) {
@@ -10099,7 +10360,7 @@ function afterMove(move, actor) {
   pendingCardArrival = !locked && move.captureIds.length === 0;
   render(260);
   if (!locked && v.status === 'playing') renderCapture(move, actor);
-  presentGameStatus(locked ? undefined : move);
+  presentGameStatus(locked ? undefined : move, actor);
 }
 
 function startGame(options) {
@@ -10752,11 +11013,28 @@ function playPracticeMove(move, playerId) {
   const dealing = next.deal !== previous.deal;
   if (dealing) playSound('deal');
   else playMoveSound(move, next.status === 'finished');
+  const sceneOptions = {
+    own: playerId === 0, name: next.players[playerId].name, animated: animateTable(),
+    victory: next.status === 'finished' && next.winner === playerId,
+    rondaVictory: next.lastEvent?.kind === 'ronda-fall',
+  };
+  if (next.status !== 'playing' && (next.status === 'round-end' || ['victory', 'ronda-fall'].includes(next.lastEvent?.kind))) {
+    const board = modal.querySelector('.practice-game .game-table');
+    const delay = renderCaptureScene(board, move, impactCards, sceneOptions);
+    if (delay) {
+      for (const button of modal.querySelectorAll('.practice-game button')) button.disabled = true;
+      setTimeout(() => {
+        if (board.isConnected && modal.open && modalKind === 'practice' && practice.state === next) showPractice(focus);
+      }, delay);
+      return;
+    }
+  }
   showPractice(focus, dealing);
-  schedulePracticeReply();
+  const delay = next.status === 'playing' ? renderCaptureScene(modal.querySelector('.game-table'), move, impactCards, sceneOptions) : 0;
+  schedulePracticeReply(delay);
 }
 
-function schedulePracticeReply() {
+function schedulePracticeReply(delay = 0) {
   cancelPracticeReply();
   if (!modal.open || modalKind !== 'practice' || document.hidden ||
       practice.state.status !== 'playing' || practice.state.turn !== 1) return;
@@ -10765,7 +11043,7 @@ function schedulePracticeReply() {
     if (!modal.open || modalKind !== 'practice' || document.hidden) return;
     const reply = choosePracticeReply(practice.state);
     if (reply) playPracticeMove(reply, 1);
-  }, prefs.quickBot ? 250 : 500);
+  }, Math.max(delay, prefs.quickBot ? 250 : 500));
 }
 
 function resetTutorialAttempt() {
@@ -10961,12 +11239,17 @@ function checkTutorialAnswer(answerId) {
   const move = answer.after?.move;
   if (move) playMoveSound(move, win);
   else if (win) playSound('win');
-  const fall = move?.fall;
-  const label = special ? '¡Ronda ganadora!' : win ? '¡Cierre perfecto!' : move?.clean ? '¡Caída y limpia!' : '¡Caída!';
   const board = modal.querySelector('.tutorial-board');
-  const duration = win || fall
-    ? renderImpact(board, special ? 'ronda' : win ? 'win' : 'fall', label, impactCards.get(move?.cardId))
-    : renderCapture(move, 0, board);
+  let duration = 0;
+  if (move?.fall || move?.clean) {
+    duration = renderCaptureScene(board, move, impactCards, {
+      own: true, name: 'Tú', animated: animateTable(), victory: win, rondaVictory: event === 'ronda-fall',
+    });
+  } else if (win) {
+    duration = renderImpact(board, special ? 'ronda' : 'win', special ? '¡Ronda ganadora!' : '¡Cierre perfecto!', impactCards.get(move?.cardId));
+  } else {
+    duration = renderCapture(move, 0, board);
+  }
   if (duration && (board.offsetTop < modal.scrollTop || board.offsetTop + board.offsetHeight > modal.scrollTop + modal.clientHeight)) {
     modal.scrollTop = Math.max(0, board.offsetTop - 12);
   }
@@ -11089,7 +11372,7 @@ function handleAction(target) {
     render();
     if (effect) {
       renderCapture(effect.move, effect.actor);
-      presentGameStatus(effect.move);
+      presentGameStatus(effect.move, effect.actor);
     }
     announce(`Turno de ${v.players[viewer].name}.`);
   }
