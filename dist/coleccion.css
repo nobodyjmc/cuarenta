@@ -789,7 +789,7 @@
   --arrival: 128%;
   --withdraw: 130%;
   --sweep-start: 0ms;
-  --scene-time: 1050ms;
+  --gather-time: 830ms;
   position: absolute;
   inset: 0;
   z-index: 6;
@@ -803,8 +803,9 @@
   justify-content: center;
   align-items: center;
 }
-.capture-scene[data-kind="clean"] { --scene-time: 1180ms; }
-.capture-scene[data-kind="combo"] { --scene-time: 1550ms; --sweep-start: 460ms; }
+.capture-scene[data-kind="take"] { --gather-time: 715ms; }
+.capture-scene[data-kind="fall"] { --sweep-start: 340ms; }
+.capture-scene[data-kind="combo"] { --sweep-start: 460ms; }
 .capture-scene[data-side="rival"] { --arrival: -128%; --withdraw: -130%; }
 .capture-vignette {
   position: absolute;
@@ -843,12 +844,16 @@
 }
 .capture-target { transform: translate(-24%, -3%) rotate(-9deg); }
 .capture-strike { transform: translate(24%, 3%) rotate(7deg); }
-.capture-slip {
-  --fan-x: calc(var(--spread, 0) * min(28cqw, 137px));
-  --fan-r: calc(var(--spread, 0) * 13deg);
-  transform: translateX(var(--fan-x)) rotate(var(--fan-r));
+.capture-sweep {
+  --fan-reach: min(calc((var(--count, 4) - 1) * var(--fx-card) * .36), 35cqw, 180px);
 }
-.capture-scene[data-kind="combo"] .capture-sweep { opacity: 0; }
+.capture-slip {
+  --fan-x: calc(var(--spread, 0) * var(--fan-reach));
+  --fan-y: calc(var(--spread, 0) * var(--spread, 0) * 8%);
+  --fan-r: calc(var(--spread, 0) * 13deg);
+  transform: translate(var(--fan-x), var(--fan-y)) rotate(var(--fan-r));
+}
+.capture-scene:is([data-kind="fall"], [data-kind="combo"]) .capture-sweep { opacity: 0; }
 .capture-caption {
   position: relative;
   display: flex;
@@ -879,6 +884,31 @@
   font-variant-numeric: tabular-nums;
 }
 .capture-caption span:empty { display: none; }
+/* A regular trick uses the edge nearest the player, leaving the rest of the table in view. */
+.capture-scene[data-kind="take"]:not([data-static="true"]) {
+  --edge-fade: to top;
+  justify-content: flex-end;
+  padding-block: 3px;
+}
+.capture-scene[data-kind="take"][data-side="rival"]:not([data-static="true"]) {
+  --edge-fade: to bottom;
+  justify-content: flex-start;
+}
+.capture-scene[data-kind="take"] .capture-vignette {
+  background: linear-gradient(var(--edge-fade), #17110e60, transparent 48%);
+}
+.capture-scene[data-kind="take"] .capture-art {
+  --fx-card: clamp(22px, min(13cqw, 23cqh), 62px);
+  height: clamp(30px, 36cqh, 94px);
+}
+.capture-scene[data-kind="take"] .capture-caption {
+  gap: 6px;
+  margin-top: 0;
+  padding: 2px 7px;
+  border-width: 1px;
+}
+.capture-scene[data-kind="take"] .capture-caption strong { font-size: clamp(12px, 3.7cqw, 17px); }
+.capture-scene[data-kind="take"] .capture-caption span { font-size: clamp(11px, 3cqw, 14px); }
 .capture-scene[data-static="true"] {
   justify-content: flex-end;
   align-items: flex-end;
@@ -936,8 +966,9 @@
   to { opacity: 1; }
 }
 @keyframes capture-gather {
-  0%, 23% { transform: translateX(var(--fan-x)) rotate(var(--fan-r)); opacity: 1; }
-  59%, 67% { transform: translate(4%, -2%) rotate(-5deg); opacity: 1; }
+  from { opacity: 0; transform: translate(var(--fan-x), calc(var(--fan-y) + 10%)) rotate(var(--fan-r)) scale(.94); }
+  12%, 32% { opacity: 1; transform: translate(var(--fan-x), var(--fan-y)) rotate(var(--fan-r)); }
+  62%, 71% { opacity: 1; transform: translate(calc(var(--spread, 0) * 5%), -5%) rotate(calc(-4deg + var(--spread, 0) * 3deg)); }
   to { transform: translate(42%, var(--withdraw)) rotate(12deg) scale(.81); opacity: 0; }
 }
 @keyframes capture-sweep-trace {
@@ -955,16 +986,16 @@
   :root:not(.reduce-motion) .capture-scene:is([data-kind="fall"], [data-kind="combo"]) .capture-art::before {
     animation: capture-pressure 420ms 180ms ease-out both;
   }
-  :root:not(.reduce-motion) .capture-scene[data-kind="combo"] .capture-pair {
+  :root:not(.reduce-motion) .capture-scene:is([data-kind="fall"], [data-kind="combo"]) .capture-pair {
     animation: capture-lift-pair 130ms var(--sweep-start) ease-in forwards;
   }
-  :root:not(.reduce-motion) .capture-scene[data-kind="combo"] .capture-sweep {
+  :root:not(.reduce-motion) .capture-scene:is([data-kind="fall"], [data-kind="combo"]) .capture-sweep {
     animation: capture-show-fan 125ms var(--sweep-start) ease-out forwards;
   }
   :root:not(.reduce-motion) .capture-slip {
-    animation: capture-gather 830ms calc(var(--sweep-start) + var(--delay, 0ms)) cubic-bezier(.37,.04,.42,1) both;
+    animation: capture-gather var(--gather-time) calc(var(--sweep-start) + var(--delay, 0ms)) cubic-bezier(.37,.04,.42,1) both;
   }
-  :root:not(.reduce-motion) .capture-sweep::after {
+  :root:not(.reduce-motion) .capture-scene:not([data-kind="take"]) .capture-sweep::after {
     animation: capture-sweep-trace 480ms calc(var(--sweep-start) + 275ms) ease-out both;
   }
   :root:not(.reduce-motion) .capture-scene:not([data-static="true"]) .capture-caption {

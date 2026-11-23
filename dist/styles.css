@@ -2195,99 +2195,6 @@ body,.app-shell,.main-shell{background:var(--paper);color:var(--ink)}
   }
 }
 
-.capture-receipt {
-  position: absolute;
-  z-index: 4;
-  top: 44%;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 32px);
-  width: max-content;
-  padding: 7px 12px;
-  transform: translate(-50%, -50%);
-  border: 1px solid var(--felt-trim);
-  border-radius: 999px;
-  background: var(--felt-edge);
-  box-shadow: 0 6px 20px #0007;
-  color: var(--felt-cream);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
-  pointer-events: none;
-}
-
-.capture-receipt .icon {
-  flex: none;
-  width: 15px;
-  height: 15px;
-}
-
-.is-compact-play .capture-receipt {
-  top: 52%;
-  padding: 4px 9px;
-  font-size: 11px;
-}
-
-.capture-stack {
-  --capture-travel: clamp(44px, 16vmin, 120px);
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  left: 50%;
-  width: clamp(36px, 9vmin, 64px);
-  pointer-events: none;
-}
-
-.capture-stack.is-rival {
-  --capture-travel: calc(-1 * clamp(44px, 16vmin, 120px));
-}
-
-.capture-stack::before,
-.capture-stack::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border: 1px solid var(--felt-trim);
-  border-radius: 7px;
-  background: #272326;
-  box-shadow: 0 3px 8px #09090970;
-}
-
-.capture-stack::before {
-  transform: translate(-6px, 3px) rotate(-10deg);
-}
-
-.capture-stack::after {
-  transform: translate(6px, 3px) rotate(9deg);
-}
-
-.capture-stack > .playing-card {
-  width: 100%;
-  box-shadow: 0 3px 12px #09090990;
-}
-
-.is-compact-play .capture-stack {
-  --capture-travel: 45px;
-  width: clamp(28px, 8vmin, 42px);
-}
-
-.is-compact-play .capture-stack.is-rival {
-  --capture-travel: -45px;
-}
-
-.reduce-motion .capture-stack {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .capture-stack {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .game-table.is-dealing :is(.own-hand, .opponent-hand) > .playing-card {
     --deal-x: clamp(25px, 11vmin, 80px);
@@ -2326,14 +2233,6 @@ body,.app-shell,.main-shell{background:var(--paper);color:var(--ink)}
   .game-table.is-fresh-turn .is-turn .avatar {
     animation: felt-turn-avatar 440ms ease-out;
   }
-
-  .capture-receipt {
-    animation: felt-receipt 820ms 50ms ease-out both;
-  }
-
-  .capture-stack {
-    animation: felt-capture 760ms cubic-bezier(.25, .65, .35, 1) both;
-  }
 }
 
 @keyframes felt-deal {
@@ -2369,20 +2268,6 @@ body,.app-shell,.main-shell{background:var(--paper);color:var(--ink)}
 
 @keyframes felt-turn-avatar {
   38% { transform: scale(1.12); box-shadow: 0 0 0 3px #f8d38e45; }
-}
-
-@keyframes felt-receipt {
-  from { opacity: 0; transform: translate(-50%, -28%) scale(.86); }
-  26% { opacity: 1; transform: translate(-50%, -55%) scale(1.04); }
-  44%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  to { opacity: 0; transform: translate(-50%, -84%) scale(.98); }
-}
-
-@keyframes felt-capture {
-  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(.78); }
-  22% { opacity: 1; transform: translate(-50%, -50%) rotate(6deg) scale(1.06); }
-  46% { opacity: .88; }
-  100% { opacity: 0; transform: translate(-50%, calc(-50% + var(--capture-travel))) rotate(18deg) scale(.46); }
 }
 
 .music-toggle[aria-pressed="true"] {

@@ -1,4 +1,4 @@
-# Cuarenta · Versión 0.22.0
+# Cuarenta · Versión 0.23.0
 
 Juego ecuatoriano de cartas para jugar contra Don Julio o con otra persona en el mismo dispositivo. Puedes escoger una de seis mesas ilustradas y practicar con una mano guiada. [Jugar en el navegador](https://nobodyjmc.github.io/cuarenta/).
 
@@ -8,7 +8,7 @@ Cada ciudad tiene un grabado panorámico en la cabecera. Al cambiar el color del
 
 Al cierre de cada ciclo, el cartón muestra primero las cartas que recogió un jugador y luego las del otro. **Omitir conteo** lleva directamente a los totales y al cálculo de puntos.
 
-En una caída se ve la carta jugada caer sobre su pareja. En una limpia, las cartas recogidas se juntan y salen hacia quien hizo la jugada. Cuando coinciden, se ven ambos movimientos y los puntos que otorga la mesa. Con **Reducir movimiento**, el paño muestra solo el aviso.
+Cada recogida muestra la carta jugada y todas las cartas ganadas en la mesa. Se abren en abanico, se apilan y salen hacia quien hizo la jugada. En una caída se ve primero el golpe sobre la pareja. La caída y la limpia muestran los puntos otorgados. Con **Reducir movimiento** aparece un aviso fijo.
 
 Esta versión está preparada para GitHub Pages. En cada cambio de `main`, GitHub Actions ejecuta las pruebas, genera `site/index.html` y publica ese directorio junto con `site/assets/`. El comando `npm run prepare:pages` también genera el `index.html` de la raíz, que usa las pistas de `dist/assets/`. Para subir el proyecto y activar Pages, sigue [SUBIR_A_GITHUB.md](SUBIR_A_GITHUB.md). El enlace público aparecerá en **Settings → Pages** después de completar el primer despliegue.
 
