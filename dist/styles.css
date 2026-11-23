@@ -1922,12 +1922,20 @@ body,.app-shell,.main-shell{background:var(--paper);color:var(--ink)}
 .topbar { background: var(--metro-bar); }
 .setup-panel { box-shadow: var(--metro-panel-shadow); }
 
+[data-print-felt="quito"] { --felt-center: var(--felt-quito); --felt-edge: #0f3024; }
+[data-print-felt="borgona"],
 :root[data-felt="borgona"] { --felt-center: var(--felt-borgona); --felt-edge: #30152a; }
+[data-print-felt="azul"],
 :root[data-felt="azul"] { --felt-center: var(--felt-azul); --felt-edge: #082348; }
+[data-print-felt="carbon"],
 :root[data-felt="carbon"] { --felt-center: var(--felt-carbon); --felt-edge: #1c202a; }
+[data-print-felt="violeta"],
 :root[data-felt="violeta"] { --felt-center: var(--felt-violeta); --felt-edge: #261d3e; }
+[data-print-felt="cobre"],
 :root[data-felt="cobre"] { --felt-center: var(--felt-cobre); --felt-edge: #311a15; }
+[data-print-felt="oceano"],
 :root[data-felt="oceano"] { --felt-center: var(--felt-oceano); --felt-edge: #10333d; }
+[data-print-felt="oliva"],
 :root[data-felt="oliva"] { --felt-center: var(--felt-oliva); --felt-edge: #252b19; }
 
 :root[data-city="guayaquil"] { --city-art-accent: #fdb379; }

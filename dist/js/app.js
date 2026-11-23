@@ -131,7 +131,12 @@ const getView = () => privateGame ? privateRoom?.view : session.view(viewer);
 
 function cardMarkup(card, { back = false, selected = false, highlight = false, interactive = false, last = false, coach = false, action = 'select-card' } = {}) {
   const tag = interactive ? 'button' : 'div';
-  return `<${tag} class="playing-card ${back ? 'card-back' : ''} ${selected ? 'selected' : ''} ${highlight ? 'highlight' : ''} ${last ? 'last-card' : ''}" ${interactive ? `type="button" data-action="${action}" data-card="${esc(card.id)}" ${coach ? 'data-coach="true" ' : ''}aria-label="${esc(cardLabel(card))}${last ? ' · Última carta rival' : ''}${coach ? ' · Pista' : ''}" aria-pressed="${selected}"` : `aria-label="${back ? 'Carta oculta' : esc(cardLabel(card))}" role="img"`}>${back ? cardBackSvg() : cardSvg(card)}</${tag}>`;
+  const label = [back ? 'Carta oculta' : cardLabel(card), last && 'Última carta jugada', coach && 'Pista'].filter(Boolean).join(' · ');
+  const controls = interactive
+    ? `type="button" data-action="${action}" data-card="${esc(card.id)}" aria-pressed="${selected}" ${coach ? 'data-coach="true"' : ''}`
+    : 'role="img"';
+  const badge = last ? '<span class="last-card-label" aria-hidden="true">Última</span>' : '';
+  return `<${tag} class="playing-card ${back ? 'card-back' : ''} ${selected ? 'selected' : ''} ${highlight ? 'highlight' : ''} ${last ? 'last-card' : ''}" aria-label="${esc(label)}" ${controls}>${back ? cardBackSvg() : cardSvg(card)}${badge}</${tag}>`;
 }
 
 function shell(content) {
@@ -139,8 +144,8 @@ function shell(content) {
   return `<div class="app-shell app-viewport ${playing ? 'is-playing' : 'is-lobby'}">
     <header class="app-bar">
       ${playing
-        ? `<button type="button" class="app-tool" data-action="home" aria-label="Volver al inicio" title="Volver al inicio">${icon('back')}</button><h1 class="game-brand">El Cuarenta</h1>`
-        : '<button type="button" class="brand" data-action="home" aria-label="El Cuarenta, inicio"><span class="brand-mark" aria-hidden="true">40</span><span class="studio-brand-word">Baraja ecuatoriana</span></button>'}
+        ? `<button type="button" class="app-tool" data-action="home" aria-label="Volver al inicio" title="Volver al inicio">${icon('back')}</button><h1 class="game-brand">Cuarenta</h1>`
+        : '<button type="button" class="brand" data-action="home" aria-label="Cuarenta, inicio"><span class="brand-mark" aria-hidden="true">40</span><span class="studio-brand-word">Baraja ecuatoriana</span></button>'}
       <nav class="app-tools" aria-label="Herramientas">
         <button type="button" class="app-tool" data-action="settings" aria-label="Ajustes" title="Ajustes">${icon('settings')}${playing ? '' : '<span>Ajustes</span>'}</button>
       </nav>
@@ -154,7 +159,7 @@ function renderHome() {
   const canResume = saved && saved.status !== 'finished';
   app.innerHTML = shell(`<section class="quick-home studio-home" aria-labelledby="setup-heading">
     <div class="home-cover">
-      <h1 id="setup-heading">El Cuarenta</h1>
+      <h1 id="setup-heading">Cuarenta</h1>
       <div class="studio-illustration">${COVER_CARDS}</div>
     </div>
     <div class="home-actions${canResume ? ' has-saved' : ''}">
@@ -324,7 +329,7 @@ function turnPrompt(view) {
 }
 
 function cityFrontispiece() {
-  return `<h2 class="city-frontispiece"><span class="sr-only">Mesa de <span data-table-city-name>${esc(cityNames[prefs.tableCity])}</span></span></h2>`;
+  return `<h2 class="city-frontispiece"><span class="sr-only">Mesa de <span data-table-city-name>${esc(cityNames[prefs.tableCity])}</span> · <span data-table-city-detail>${esc(cityDetails[prefs.tableCity])}</span></span></h2>`;
 }
 
 function tableHeading() {
@@ -816,7 +821,7 @@ async function copyPrivateInvitation(share = false) {
   if (!input) return;
   try {
     if (share) {
-      await navigator.share({ title: 'El Cuarenta', text: 'Juega conmigo en mi mesa privada.', url: input.value });
+      await navigator.share({ title: 'Cuarenta', text: 'Juega conmigo en mi mesa privada.', url: input.value });
       return;
     }
     if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(input.value);
@@ -1011,13 +1016,14 @@ function setTableAppearance({ city = prefs.tableCity, theme = prefs.cityFelts[ci
   for (const button of modal.querySelectorAll('.felt-option, .city-option')) {
     const selected = button.dataset.felt === theme || button.dataset.city === city;
     button.setAttribute('aria-pressed', String(selected));
+    if (button.dataset.city === city) button.dataset.printFelt = theme;
   }
   if (!savePreferences(prefs)) toast('No se pudo guardar el diseño de mesa.');
 }
 
 function showTableAppearance() {
   const cities = TABLE_CITIES.map(({ id, name }) =>
-    `<button type="button" class="city-option" data-action="table-city" data-city="${id}" data-art-city="${id}" aria-pressed="${id === prefs.tableCity}"><span class="city-option-print" aria-hidden="true"></span><span class="city-option-caption">${esc(name)}</span></button>`
+    `<button type="button" class="city-option" data-action="table-city" data-city="${id}" data-art-city="${id}" data-print-felt="${prefs.cityFelts[id]}" aria-pressed="${id === prefs.tableCity}"><span class="city-option-print" aria-hidden="true"></span><span class="city-option-caption">${esc(name)}</span></button>`
   ).join('');
   const colors = FELT_THEMES.map(theme =>
     `<button type="button" class="felt-option" data-action="felt-theme" data-felt="${theme}" aria-pressed="${theme === prefs.feltTheme}"><span class="felt-swatch" data-felt-option="${theme}" aria-hidden="true"></span><span>${feltNames[theme]}</span></button>`

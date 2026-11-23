@@ -315,10 +315,41 @@
   box-shadow: 0 3px 0 #251b13;
 }
 .app-viewport.is-playing .table-cards > .last-card::after,
-#modal[data-kind="practice"] .table-cards > .last-card::after {
-  width: 13px;
-  height: 4px;
-  background: #ffdfa0;
+#modal[data-kind="practice"] .table-cards > .last-card::after,
+#modal[data-kind="tutorial"] .tutorial-table .last-card::after {
+  content: none;
+}
+.last-card > .last-card-label {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 2px 6px;
+  border: 1px solid #e2c796;
+  border-radius: 4px;
+  background: #56202c;
+  color: #fff2d3;
+  font: 700 12px/1 Georgia, serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Reserve room above each occupied row so the tab never touches the previous card. */
+.app-viewport.is-playing .workspace[data-table-layout] .table-cards:has(.last-card) {
+  --label-gap: max(29px, var(--card-gap));
+  --card-height: calc((100cqh - var(--card-block-padding) - (var(--table-rows) - 1) * var(--label-gap)) / var(--table-rows) / 1.44);
+  padding-top: 29px;
+  row-gap: var(--label-gap);
+}
+#modal[data-kind="practice"] .table-cards:has(.last-card) {
+  --label-gap: max(29px, var(--table-gap));
+  --card-block-size: calc((100cqh - 4px - (var(--table-rows) - 1) * var(--label-gap)) / var(--table-rows) / 1.44);
+  padding-top: 29px;
+  row-gap: var(--label-gap);
+}
+#modal[data-kind="tutorial"] .tutorial-table:has(.last-card) {
+  padding-top: 29px;
 }
 .app-viewport.is-playing .action-copy strong {
   color: var(--craft-paper);
@@ -431,9 +462,9 @@
   border: 1px solid #5a4933;
   border-radius: 6px;
   background-color: var(--felt-center);
-  background-image: var(--city-grain), var(--felt-surface);
-  background-size: 255px 255px, cover;
-  background-blend-mode: overlay, normal;
+  background-image: var(--classic-felt);
+  background-size: cover, 255px 255px, cover;
+  background-blend-mode: normal, overlay, normal;
   box-shadow: inset 0 0 0 4px #0002;
 }
 .studio-home .studio-illustration > svg {
@@ -524,6 +555,10 @@
   --felt-cobre: #825939;
   --felt-oceano: #326b70;
   --felt-violeta: #70506d;
+  --classic-felt: radial-gradient(ellipse at 50% 52%,
+    color-mix(in srgb, var(--felt-center) 68%, var(--felt-edge)) 0%,
+    color-mix(in srgb, var(--felt-center) 77%, transparent) 34%,
+    transparent 79%), var(--city-grain), var(--felt-surface);
 }
 .app-viewport.is-playing,
 #modal[data-kind="practice"] {
@@ -565,10 +600,10 @@
   border: 1px solid var(--cloth-light);
   border-radius: 11px;
   background-color: var(--felt-center);
-  background-image: var(--city-grain), linear-gradient(102deg, #fff1, transparent 28%, #0002), var(--felt-surface);
-  background-repeat: repeat,no-repeat,no-repeat;
-  background-size: 255px 255px,100% 100%,cover;
-  background-blend-mode: overlay,normal,normal;
+  background-image: var(--classic-felt);
+  background-repeat: no-repeat,repeat,no-repeat;
+  background-size: cover,255px 255px,cover;
+  background-blend-mode: normal,overlay,normal;
   box-shadow: inset 0 0 0 3px #0807053d;
 }
 .app-viewport.is-playing .game-overview,
@@ -580,11 +615,10 @@
 .city-frontispiece {
   grid-area: sign;
   width: 100%;
-  aspect-ratio: 3.32;
+  aspect-ratio: 3.25;
   margin: 0;
   border: 0;
   border-bottom: 2px solid var(--print-ink);
-  background: var(--city-dye, #68432f) var(--city-sign) center / 100% 100% no-repeat;
 }
 .app-viewport.is-playing .workspace[data-table-layout] button.compact-score,
 #modal[data-kind="practice"] .compact-score {
@@ -649,8 +683,15 @@
 }
 .app-viewport.is-playing .game-table > .table-city-art,
 #modal[data-kind="practice"] .game-table > .table-city-art {
-  opacity: .15;
+  color: color-mix(in srgb, var(--city-art-accent), #f7e7c8 28%);
+  opacity: .29;
   max-height: 43%;
+}
+/* Leave the lower engraving visible underneath a single row on taller phones. */
+@media (orientation: portrait) and (min-height: 740px) and (max-width: 640px) {
+  .app-viewport.is-playing:not(.is-compact-play) .workspace[data-table-layout] .table-cards[data-table-density="1"]:not(:has(> .playing-card:nth-child(6))) {
+    padding-bottom: clamp(44px, 8dvh, 76px);
+  }
 }
 .app-viewport.is-playing .table-center .craft-table-heading,
 #modal[data-kind="practice"] .table-center .craft-table-heading {
@@ -705,8 +746,7 @@
 }
 #modal[data-kind="practice"] .game-overview { padding: 0; }
 #modal[data-kind="practice"] .city-frontispiece {
-  max-height: min(16dvh, 104px);
-  background-size: auto 100%;
+  max-height: min(13dvh, 108px);
 }
 #modal[data-kind="practice"] .action-panel { padding: 2px 5px 6px; }
 #modal[data-kind="practice"] .practice-coach { background: #211c16ee; }
@@ -714,16 +754,15 @@
 /* Use landscape space for the sign and score, leaving the center available for play. */
 .app-viewport.is-playing.is-compact-play .workspace[data-table-layout] .game-layout { width: min(100%, 1050px); }
 .app-viewport.is-playing.is-compact-play .game-overview {
-  grid-template: "sign score" auto "sign turn" auto / minmax(145px,.8fr) minmax(0,1.2fr);
+  grid-template: "sign score" auto "sign turn" auto / clamp(120px, calc(var(--play-height) * .54), 230px) minmax(0,1fr);
   align-items: center;
   padding: 0;
 }
 .app-viewport.is-playing.is-compact-play .city-frontispiece {
-  height: clamp(53px, calc(var(--play-height) * .22), 98px);
+  height: clamp(38px, calc(var(--play-height) * .16), 66px);
   width: 100%;
   aspect-ratio: auto;
   border-bottom: 0;
-  background-size: auto 100%;
 }
 .app-viewport.is-playing.is-compact-play .game-overview .game-turn { margin: 2px 0 3px; font-size: 13px; }
 .app-viewport.is-playing.is-compact-play .workspace[data-table-layout] button.compact-score { min-height: 32px; margin-top: 3px; }
@@ -733,13 +772,13 @@
 .app-viewport.is-playing.is-compact-play .workspace[data-table-layout] .own-zone { align-content: center; }
 @container practice-match (min-width: 470px) {
   #modal[data-kind="practice"] .game-overview {
-    grid-template: "sign score" auto "sign turn" auto / minmax(120px,.85fr) minmax(0,1.15fr);
+    grid-template: "sign score" auto "sign turn" auto / clamp(120px, 33%, 185px) minmax(0,1fr);
   }
-  #modal[data-kind="practice"] .city-frontispiece { max-height: 73px; }
+  #modal[data-kind="practice"] .city-frontispiece { max-height: 55px; }
   #modal[data-kind="practice"] .game-turn { margin: 2px 0; }
 }
 @media (max-height: 680px) and (orientation: portrait) {
-  .app-viewport.is-playing .city-frontispiece { max-height: 16dvh; background-size: auto 100%; }
+  .app-viewport.is-playing .city-frontispiece { max-height: 14dvh; }
   .app-viewport.is-playing .game-overview .game-turn { margin-top: 4px; }
   #modal[data-kind="practice"] .city-frontispiece { max-height: 9dvh; }
 }
@@ -959,9 +998,9 @@
   border: 1px solid #ae9363;
   border-radius: 12px;
   background-color: var(--felt-edge, #203c30);
-  background-image: var(--city-grain), var(--felt-surface);
-  background-size: 250px 250px, cover;
-  background-blend-mode: overlay, normal;
+  background-image: var(--classic-felt);
+  background-size: cover, 250px 250px, cover;
+  background-blend-mode: normal, overlay, normal;
   box-shadow: inset 0 0 0 3px #110c0873, inset 0 0 0 4px #dfc38c4a;
 }
 .carton-stage::before {
@@ -1170,8 +1209,7 @@
 }
 #modal .city-options .city-option::before { display: none; }
 #modal .city-option-print {
-  display: block; width: 100%; aspect-ratio: 3.32;
-  background: var(--city-dye, #34281c) var(--city-sign) center / 100% 100% no-repeat;
+  display: block; width: 100%; aspect-ratio: 3;
 }
 #modal .city-option-caption { padding: 3px 1px; text-align: center; font-size: 12px; line-height: 1.15; }
 #modal .city-options .city-option[aria-pressed="true"] { border-color: #f4daa4; }
@@ -1180,17 +1218,16 @@
 #modal .felt-preview .taller-city-print[data-follow-city] {
   inset: 0 0 auto;
   width: 100%; height: 30%; aspect-ratio: auto; opacity: 1;
-  background: var(--city-dye, #34281c) var(--city-sign) center / auto 100% no-repeat;
   border-radius: 0;
 }
 #modal .felt-preview .sample-pair { align-self: end; height: 63%; margin-bottom: 4px; }
 #modal .table-preview .felt-preview,
 #modal[data-kind="tutorial"] .tutorial-board,
 #modal .design-miniature {
-  background-image: var(--city-grain), var(--felt-surface);
-  background-size: 255px 255px,cover;
-  background-repeat: repeat,no-repeat;
-  background-blend-mode: overlay,normal;
+  background-image: var(--classic-felt);
+  background-size: cover,255px 255px,cover;
+  background-repeat: no-repeat,repeat,no-repeat;
+  background-blend-mode: normal,overlay,normal;
 }
 #modal[data-kind="tutorial"] .tutorial-board .tutorial-table-label::before,
 #modal[data-kind="tutorial"] .tutorial-board[data-hand-only="true"] .tutorial-hand-label::before {
@@ -1200,41 +1237,63 @@
   aspect-ratio: 3.32;
   margin-inline-end: 8px;
   border-radius: 2px;
-  background: var(--city-sign) center / 100% 100% no-repeat;
   vertical-align: middle;
 }
 
+/* Use the print's luminance for detail, then tint its paper and ink with the selected cloth. */
+.city-frontispiece,
+#modal .city-option-print,
+#modal .felt-preview .taller-city-print[data-follow-city],
+#modal[data-kind="tutorial"] .tutorial-board .tutorial-table-label::before,
+#modal[data-kind="tutorial"] .tutorial-board[data-hand-only="true"] .tutorial-hand-label::before {
+  --sign-paper: color-mix(in srgb, var(--felt-center) 50%, #f6e5c8);
+  --sign-ink: color-mix(in srgb, var(--felt-edge) 72%, #130f0c);
+  background-color: #fff;
+  background-image: linear-gradient(var(--sign-ink), var(--sign-ink)),
+    linear-gradient(var(--sign-paper), var(--sign-paper)), var(--city-sign);
+  background-blend-mode: screen, multiply, luminosity;
+  background-size: cover;
+  background-position: 50% var(--sign-focus, 18%);
+  background-repeat: no-repeat;
+}
+
 html[data-city="quito"], [data-art-city="quito"] {
+    --sign-focus: 10%;
     --city-sign: url("./assets/mesas/quito-rotulo.webp"); --city-dye: #682d33;
   }
   html[data-city="quito"] { --city-grain: url("./assets/mesas/quito-textura.webp"); }
   html[data-city="quito"] .city-figure.quito { display: inline; }
   html[data-city="quito"] .standard-figure { display: none; }
 html[data-city="guayaquil"], [data-art-city="guayaquil"] {
+    --sign-focus: 5%;
     --city-sign: url("./assets/mesas/guayaquil-rotulo.webp"); --city-dye: #234a3a;
   }
   html[data-city="guayaquil"] { --city-grain: url("./assets/mesas/guayaquil-textura.webp"); }
   html[data-city="guayaquil"] .city-figure.guayaquil { display: inline; }
   html[data-city="guayaquil"] .standard-figure { display: none; }
 html[data-city="cuenca"], [data-art-city="cuenca"] {
+    --sign-focus: 2%;
     --city-sign: url("./assets/mesas/cuenca-rotulo.webp"); --city-dye: #314459;
   }
   html[data-city="cuenca"] { --city-grain: url("./assets/mesas/cuenca-textura.webp"); }
   html[data-city="cuenca"] .city-figure.cuenca { display: inline; }
   html[data-city="cuenca"] .standard-figure { display: none; }
 html[data-city="loja"], [data-art-city="loja"] {
+    --sign-focus: 2%;
     --city-sign: url("./assets/mesas/loja-rotulo.webp"); --city-dye: #714627;
   }
   html[data-city="loja"] { --city-grain: url("./assets/mesas/loja-textura.webp"); }
   html[data-city="loja"] .city-figure.loja { display: inline; }
   html[data-city="loja"] .standard-figure { display: none; }
 html[data-city="manta"], [data-art-city="manta"] {
+    --sign-focus: 7%;
     --city-sign: url("./assets/mesas/manta-rotulo.webp"); --city-dye: #1d5261;
   }
   html[data-city="manta"] { --city-grain: url("./assets/mesas/manta-textura.webp"); }
   html[data-city="manta"] .city-figure.manta { display: inline; }
   html[data-city="manta"] .standard-figure { display: none; }
 html[data-city="ambato"], [data-art-city="ambato"] {
+    --sign-focus: 18%;
     --city-sign: url("./assets/mesas/ambato-rotulo.webp"); --city-dye: #60374f;
   }
   html[data-city="ambato"] { --city-grain: url("./assets/mesas/ambato-textura.webp"); }

@@ -1,16 +1,21 @@
 export const TABLE_CITIES = Object.freeze([
-  { id: 'quito', name: 'Quito', felt: 'borgona', detail: 'Pinceles y letras pintadas, entre balcones del Centro Histórico' },
-  { id: 'guayaquil', name: 'Guayaquil', felt: 'quito', detail: 'Persianas de madera y oficios del puerto' },
-  { id: 'cuenca', name: 'Cuenca', felt: 'azul', detail: 'Piedras del Tomebamba y tinta de grabado' },
-  { id: 'loja', name: 'Loja', felt: 'cobre', detail: 'Cuerdas, guitarras y el taller del lutier' },
-  { id: 'manta', name: 'Manta', felt: 'oceano', detail: 'Barcos de pesca, redes y mar abierto' },
-  { id: 'ambato', name: 'Ambato', felt: 'violeta', detail: 'Flores, frutas y manos de la feria' },
+  { id: 'quito', name: 'Quito', felt: 'borgona', detail: 'La Virgen del Panecillo sobre los tejados del Centro Histórico' },
+  { id: 'guayaquil', name: 'Guayaquil', felt: 'quito', detail: 'Las casas de Las Peñas y el faro del cerro Santa Ana' },
+  { id: 'cuenca', name: 'Cuenca', felt: 'azul', detail: 'Las tres cúpulas azules de la Catedral Nueva' },
+  { id: 'loja', name: 'Loja', felt: 'cobre', detail: 'El arco de piedra y la torre de la Puerta de la Ciudad' },
+  { id: 'manta', name: 'Manta', felt: 'oceano', detail: 'Un barco atunero recoge sus redes en el Pacífico' },
+  { id: 'ambato', name: 'Ambato', felt: 'violeta', detail: 'Una carroza de la Fiesta de la Fruta y de las Flores' },
 ]);
 
 // Cada escena combina siluetas, contornos y detalles de grabado.
 const CITY_ART = {
   // Basílica del Voto Nacional, balcones del Centro Histórico y Virgen del Panecillo.
   quito: {
+    setting: `
+      <path d="m12 151 21-13 13 3 19-18 13 4 14-11 11 4m-86 37 24-11 12 2 16-13 12 3 15-9"/>
+      <path d="m452 141 21-13 16 2 33-30 13 4 17-16 13 9m-103 50 15-10 13 1 33-29 12 3 11-10m95 10 13-7 16 12 14 1 20 12"/>
+      <path d="m515 119 9-7-5 8m15-10 9-9-5 9m19-17 5 7m91 10 7 6m-527 111 20-2m20 0 17-1m427-1 24 2"/>
+    `,
     silhouette: `
       <path d="M27 212v-32l23-11 23 11v-17l18-9 18 9v-51h10V69l14-39 14 39v44h12v36h20v-16l25-25 25 25v16h20v-36h12V69l14-39 14 39v43h10v100Z"/>
       <path d="M447 215q30-3 67-27 28-18 61-19l7-20h39l6 25q34 9 69 33v8Z"/>
@@ -40,6 +45,11 @@ const CITY_ART = {
   },
   // Casas y escalinatas de Las Peñas, faro del cerro Santa Ana y Hemiciclo de la Rotonda.
   guayaquil: {
+    setting: `
+      <path d="M16 214q8-14 7-36 6 9 3 22m-2 2q-1-11-12-15 7 7 8 15m7 3q1-12 13-19-6 9-7 15"/>
+      <path d="M440 217q11-5 24 0t27 1m-36 7q15-4 31 0t36 0m14-9q12-3 23 0t25 0m8 9q15-4 28-1t28 1m13-7q10-4 18-1t25 0"/>
+      <path d="M11 225q12-3 24-1m37 5q15-4 26-1m22-8q8-3 17-1m91 7q12-4 22-1m22 3q13-4 28-1"/>
+    `,
     silhouette: `
       <path d="M21 214q46-7 87-54l54-46h38l41 28q31 23 73 66v7ZM175 115l3-44h15l3 44Z"/>
       <path d="M463 207v-8h23v-57h12v57h161v-57h12v57h21v8ZM542 193v-16h72v16Z"/>
@@ -68,6 +78,11 @@ const CITY_ART = {
     `,
   },
   cuenca: {
+    setting: `
+      <path d="M432 203q15-3 27-2m14 4q8-4 18-2m39 1q13-7 28-3m31 1q12-5 26-2m31 4q14-4 34-1"/>
+      <path d="M425 218q13-9 32-5m37 3q14-5 29-1m18 8q21-6 41-2m72-8q17-5 41-3m-248 16q12-3 26-1m149-1q9-2 20-1"/>
+      <path d="M461 209q6-8 14-3m33-3q5-6 12-2m40 15q6-6 14-3m42-5q7-10 17-3m42-2q7-6 13-2"/>
+    `,
     silhouette: `
       <path d="M49 203v-66h34v-26c0-16 12-32 28-39 16 7 28 23 28 39v26h13v-32c0-24 17-46 38-56 21 10 38 32 38 56v32h13v-26c0-16 12-32 28-39 16 7 28 23 28 39v26h29v66Z"/>
       <path d="M456 144v-37l24-18 25 18v37h9V88l23-16 24 16v46h10V98l25-19 26 19v37l28 9 31 3v58H453v-12h-16l7-11 8-4-4-11 8-8Z"/>
@@ -101,6 +116,11 @@ const CITY_ART = {
     `,
   },
   loja: {
+    setting: `
+      <path d="m8 166 15-13 10 1 19-15m-41 34 15-10 9 1 14-11m199-55 7-6 10 3 13-14 14 4 14-10 17 8"/>
+      <path d="M448 201q19-1 35-5m33-8q35-15 62-14 42 0 67-17m-110 37q25-11 48-11 32-1 61-15m-94 31q24-8 38-7 40-3 62-17m-74 28q17-4 25-4 30-3 43-12"/>
+      <path d="m43 212 27 1m16-4 16 1m28 7 22-1m76-6 29-1m14 7 30-2m12-4 23-1"/>
+    `,
     silhouette: `
       <path d="M59 203V106h12V94h12v12h12V94h12v12h12V94h12v12h12v26h25V76l32-30 32 30v56h25v-26h12V94h12v12h12V94h12v12h12V94h12v12h12v97H228v-30a28 28 0 0 0-56 0v30Z"/>
       <path d="M478 192c-12-9-13-26-4-35 8-8 16-6 21-13 4-6-1-13 6-23 5-7 16-9 25-4l62-53-5-8 18-17 19 19-17 19-8-6-57 60c5 9 3 18-4 24-9 7-16 2-22 8-7 6-6 13-14 21-6 6-13 9-20 8Z"/>
@@ -133,6 +153,11 @@ const CITY_ART = {
   },
   manta: {
     // Lancha pesquera y faro de San Lorenzo.
+    setting: `
+      <path d="M10 202q15-8 28-5 13 3 23-1m-42 17q16-6 28-4m203-13q14-8 30-5 13 3 26-2m-60 18q17-5 31-3m-14 17q12-4 27-3"/>
+      <path d="M422 209q11-1 18-9 5-6 10-6-5 4-4 7 4 6 19 2m-36 13q8-1 16-7 6 5 15 4m-36 13q18-4 34-4m198-8q14-9 28-6m-30 14q16-5 26-3"/>
+      <path d="M12 153q13-2 25-1m24-5q14-2 27-1m168-8q12-1 25 0m14 1q7-1 15 0"/>
+    `,
     silhouette: `
       <path d="M32 160 Q120 171 264 151 L242 190 Q163 211 67 198Z"/>
       <path d="M109 163 L109 129 L123 114 H188 L204 132 V161Z"/>
@@ -168,6 +193,11 @@ const CITY_ART = {
   },
   ambato: {
     // Catedral de Nuestra Señora de la Elevación y Fiesta de la Fruta y de las Flores.
+    setting: `
+      <path d="M426 206q13-9 15-29m-4 15q-9-1-12-10 9 2 12 10m3-8q-2-8 3-15 4 8-3 15m-4 10q8-7 14-5-2 7-14 8"/>
+      <path d="M674 210q13-14 19-35m-6 18q-7-4-7-12 8 5 7 12m4-10q0-10 7-15 2 8-7 15m-9 19q10-8 17-5-5 8-17 8"/>
+      <path d="M446 210q6-4 11 1-6 2-11-1Zm14 7q9-5 16 0-9 4-16 0Zm212-3q7-5 13-2-5 5-13 2Zm-50 10q6-4 12-2-4 4-12 2Z"/>
+    `,
     silhouette: `
       <path d="M32 202 V132 L48 117 H72 V58 L84 48 H107 L120 58 V118 H131 V101 H142 C143 77 159 57 181 51 L185 43 H197 L201 51 C222 57 240 77 242 101 H254 V123 H268 L299 140 V202Z"/>
       <path d="M441 169 Q527 158 685 165 L662 205 Q555 222 469 204Z"/>
@@ -208,13 +238,14 @@ const CITY_ART = {
 };
 
 export function tableArt(cityId) {
-  const { silhouette, landmarks, details, accents } = Object.hasOwn(CITY_ART, cityId) ? CITY_ART[cityId] : CITY_ART.quito;
+  const { setting, silhouette, landmarks, details, accents } = Object.hasOwn(CITY_ART, cityId) ? CITY_ART[cityId] : CITY_ART.quito;
   return `<svg class="table-city-art" viewBox="0 0 720 240" aria-hidden="true" focusable="false">
-    <g fill="currentColor" opacity=".16">${silhouette}</g>
-    <g fill="currentColor" opacity=".38">${accents}</g>
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".65">${setting}</g>
+    <g fill="currentColor" opacity=".22">${silhouette}</g>
+    <g fill="currentColor" opacity=".45">${accents}</g>
     <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-      <g stroke-width="2.8">${landmarks}</g>
-      <g stroke-width="1.55" opacity=".82">${details}</g>
+      <g stroke-width="3.15">${landmarks}</g>
+      <g stroke-width="1.7" opacity=".85">${details}</g>
     </g>
   </svg>`;
 }
