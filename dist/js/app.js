@@ -64,14 +64,14 @@ let tutorialCardId = null;
 const tutorialCaptures = new Set();
 const tutorialSolved = new Map();
 let tutorialFeedback = '';
-let tutorialHint = false;
+let tutorialHint = 0;
 const beginnerGuide = {
-  'dejar-carta': ['Juega tu primera carta', 'Toca la Q de tu mano y pulsa Jugar carta.', 'Se juega una carta por turno. Si esa carta no puede recoger, se queda en la mesa.'],
-  igualdad: ['Recoge una pareja', 'Toca el 7 de tu mano. Luego toca el otro 7 en la mesa.', 'Las cartas del mismo valor se pueden recoger aunque tengan palos distintos.'],
-  'suma-dos': ['Suma dos cartas', 'Con tu 6, marca el 2 y el 4 de la mesa.', 'La suma usa exactamente dos cartas. El as vale 1 y las figuras no se usan para sumar.'],
-  escalera: ['Sigue la escalera', 'Toca tu 7. Marca el otro 7 y sigue con J, Q y K.', 'Después de recoger, lleva las cartas consecutivas. Después del 7 va la J. La escalera termina cuando falta una carta o llegas a K.'],
-  caida: ['Haz una caída', 'El rival acaba de jugar el 7 marcado. Recógelo con tu 7.', 'Sumas 2 puntos por igualar la carta que acaba de jugar tu rival.'],
-  limpia: ['Deja la mesa limpia', 'Toca tu 7. Recoge el 3 y el 4 por suma, y la J por escalera.', 'Una limpia deja la mesa vacía y aquí suma 2 puntos.'],
+  'dejar-carta': ['Juega tu primera carta', '¿Qué carta puedes dejar sin recoger ninguna?', 'Se juega una carta por turno. Si esa carta no puede recoger, se queda en la mesa.'],
+  igualdad: ['Recoge una pareja', 'Busca una pareja entre tu mano y la mesa.', 'Tu 7 y el otro 7 van al cartón. Recoger una pareja por sí sola no da puntos.'],
+  caida: ['Haz una caída', 'Esta vez Don Julio acaba de dejar una carta. ¿Puedes igualarla?', 'Ganaste 2 puntos porque igualaste el 7 que Don Julio acababa de jugar. Eso es caída.'],
+  'suma-dos': ['Suma dos cartas', 'Con tu 6, ¿qué dos cartas puedes recoger?', 'El 2 y el 4 suman 6. Las tres cartas van a tu cartón.'],
+  escalera: ['Sigue la escalera', 'Encuentra una pareja y continúa con las cartas que le siguen.', 'Después de recoger, lleva las cartas consecutivas. Después del 7 va la J. La escalera termina cuando falta una carta o llegas a K.'],
+  limpia: ['Deja la mesa limpia', 'Busca una captura que se lleve toda la mesa.', 'Una limpia deja la mesa vacía y aquí suma 2 puntos.'],
   'ronda-privada': ['Reconoce tu ronda', 'Te repartieron tres cincos. ¿Qué ocurre con tu marcador?', 'Tres cartas del mismo valor al repartir son una ronda. Sumas 2 automáticamente y solo tú ves el aviso.'],
   'desafio-final': ['Llega a 40', 'Tienes 38. El rival acaba de jugar un 6. Hazle una caída.', 'Igualaste el último 6 del rival. La caída te dio los 2 puntos que faltaban para ganar.'],
 };
@@ -336,11 +336,13 @@ function tableHeading() {
   return '<div class="craft-table-heading"><p class="table-zone-label">Mesa</p></div>';
 }
 
-function tableCardsMarkup(view, captureIds = []) {
+function tableCardsMarkup(view, captureIds = [], picking = false, suggested = []) {
   const count = view.table.length;
   const density = count > 22 ? 4 : count > 14 ? 3 : count > 8 ? 2 : 1;
   const cards = view.table.map(card => cardMarkup(card, {
     highlight: captureIds.includes(card.id),
+    selected: picking && captureIds.includes(card.id),
+    interactive: picking, action: 'practice-capture', coach: suggested.includes(card.id),
     last: view.lastPlay?.cardId === card.id,
   })).join('');
   return `<div class="table-cards" data-table-density="${density}" style="--table-card-count:${count}" aria-label="Cartas sobre la mesa">${cards || '<div class="empty-table">Mesa vacía</div>'}</div>`;
@@ -1149,8 +1151,10 @@ function openPractice(restart = false) {
   const points = (screen === 'game' ? getView()?.rules.comboPoints : comboPoints) ?? 2;
   const dealing = restart || practice?.state.rules.comboPoints !== points;
   if (dealing) {
-    const state = createPracticeGame(points);
-    practice = { state, selected: null, option: 0, hint: practiceHint(state), recap: '', learned: new Set() };
+    const rematch = restart && practice ? practice.rematch + 1 : 0;
+    const state = createPracticeGame(points, rematch);
+    cancelPracticeReply();
+    practice = { state, rematch, selected: null, captures: new Set(), hintLevel: 0, feedback: '', recap: '' };
     playSound('deal');
   }
   showPractice('#modal-title', dealing);
@@ -1161,35 +1165,36 @@ function practiceMoves(view = publicView(practice.state, 0)) {
   return legalMoves(view, 0).filter(move => move.cardId === practice.selected);
 }
 
-function practiceTechniques(move) {
-  const techniques = [move.kind];
-  if (move.captureIds.length > (move.kind === 'sum' ? 2 : 1)) techniques.push('ladder');
-  if (move.fall) techniques.push('fall');
-  if (move.clean) techniques.push('clean');
-  return techniques;
+function selectedPracticeMove(moves) {
+  return moves.find(move => move.captureIds.length === practice.captures.size && move.captureIds.every(id => practice.captures.has(id)));
 }
 
-function explainPracticeMove(move) {
-  const techniques = practiceTechniques(move);
-  const explanations = [];
-  if (move.kind === 'drop') return 'Después le toca jugar a Don Julio.';
-  if (move.kind === 'sum') explanations.push('Para sumar, usa dos cartas de la mesa.');
-  if (techniques.includes('ladder')) explanations.push('Te llevas también las cartas que siguen en orden.');
-  if (move.kind === 'match' && !move.fall && !techniques.includes('ladder')) explanations.push('Para recoger una pareja basta con igualar su valor.');
-  if (move.clean && !move.fall && !move.points) explanations.push('Con 38 puntos, solo una caída te da los dos que faltan.');
-  return explanations.join(' ');
+function ruleClue(move) {
+  if (!move) return 'Observa tu mano y el marcador antes de elegir.';
+  if (move.kind === 'drop') return 'Si tu carta no recoge, déjala sobre la mesa.';
+  if (move.fall) return 'Para una caída, iguala la carta que Don Julio acaba de dejar.';
+  if (move.kind === 'sum') return 'Busca dos cartas de la mesa que juntas valgan lo mismo que tu carta.';
+  if (move.captureIds.length > 1) return 'Encuentra una pareja y sigue con los valores consecutivos.';
+  return 'Busca el mismo valor en tu mano y en la mesa. El palo puede ser distinto.';
 }
 
-function practiceCoach(view, chosen) {
+function practiceCoach(view, chosen, hint) {
   if (view.turn === 1) return [practice.recap || 'Don Julio está pensando…', ''];
-  if (chosen) return [describePlay(chosen), explainPracticeMove(chosen)];
-  if (practice.hint) {
-    const card = impactCards.get(practice.hint.cardId);
-    return ['Toca la carta marcada.', view.revision === 0
-      ? `${cardLabel(card)}. Hoy te toca abrir el juego.`
-      : `${cardLabel(card)}. ${describePlay(practice.hint)}`];
+  if (practice.feedback) return [practice.feedback, 'Puedes tocar una carta otra vez para desmarcarla.'];
+  if (chosen) {
+    if (chosen.kind === 'drop') return [describePlay(chosen), 'Pulsa Dejar para terminar tu turno.'];
+    return [describePlay(chosen), `${chosen.captureIds.length + 1} cartas para tu cartón.`];
   }
-  return ['¿Cuál quieres jugar?', practice.recap || 'Toca una carta de tu mano para probar.'];
+  if (hint) {
+    if (practice.hintLevel === 1) return [ruleClue(hint), 'Puedes probar o pedir que se marquen las cartas.'];
+    if (!practice.selected) return [`Toca ${cardLabel(impactCards.get(hint.cardId))} de tu mano.`, hint.captureIds.length ? 'Después elige qué recoger de la mesa.' : 'Esa carta se queda en la mesa.'];
+    if ([...practice.captures].some(id => !hint.captureIds.includes(id))) {
+      return ['Desmarca las cartas que sobran.', hint.captureIds.length ? 'Conserva solo las que indica la pista.' : 'Deja tu carta sin recoger ninguna.'];
+    }
+    return [hint.captureIds.length ? 'Busca las cartas señaladas en la mesa.' : 'Puedes dejar esta carta en la mesa.', ruleClue(hint)];
+  }
+  if (practice.selected) return ['¿Qué cartas recogerías?', 'Toca las cartas de la mesa y comprueba tu jugada.'];
+  return [view.revision ? 'Elige una carta de tu mano.' : 'Abres tú. Elige una carta de tu mano.', practice.recap || 'En la mesa vacía, tu primera carta se queda.'];
 }
 
 function practiceFinish(view) {
@@ -1211,6 +1216,7 @@ function practiceFinish(view) {
     <p>En niveles más altos, Don Julio calcula más jugadas. En Dos jugadores, se pasan el dispositivo entre turnos. Las reglas son las mismas.</p>
     <div class="practice-finish-actions">
       <button type="button" class="button gold" data-action="tutorial-easy">Jugar en Fácil ${icon('arrow')}</button>
+      <button type="button" class="button outline" data-action="tutorial-sums">Practicar otra suma</button>
       <button type="button" class="button outline" data-action="quick-play">Elegir nivel</button>
       <button type="button" class="button outline" data-action="local-game">Dos jugadores</button>
     </div>
@@ -1226,8 +1232,10 @@ function showPractice(focus, dealing = false, showFinal = false) {
   const playing = view.status === 'playing';
   const myTurn = playing && view.turn === 0;
   const moves = practiceMoves(view);
-  const chosen = moves[practice.option];
-  const [instruction, detail] = practiceCoach(view, chosen);
+  const chosen = selectedPracticeMove(moves);
+  const hint = myTurn && practice.hintLevel ? practiceHint(practice.state, practice.selected, practice.captures) : null;
+  const marked = practice.hintLevel === 2 ? hint : null;
+  const [instruction, detail] = practiceCoach(view, chosen, hint);
   const score = scorePlayers(view, playing);
   const ronda = view.rondas[0];
   const hasRonda = ronda?.cardIds.some(id => view.players[0].hand.some(card => card.id === id));
@@ -1238,7 +1246,7 @@ function showPractice(focus, dealing = false, showFinal = false) {
     <span class="practice-step">${playing ? `Reparto ${view.deal} de 4` : 'Fin de práctica'}</span>
   </header>
   <progress class="practice-meter" value="${playing ? view.revision : 40}" max="40" aria-label="Progreso de la partida guiada"></progress>
-  <section class="practice-game" data-revision="${view.revision}" data-turn="${view.turn}" data-status="${view.status}" aria-label="Partida guiada en Fácil">
+  <section class="practice-game" data-revision="${view.revision}" data-turn="${view.turn}" data-status="${view.status}" data-hint-level="${practice.hintLevel}" aria-label="Partida guiada en Fácil">
     ${playing ? `<div class="game-column${dealing ? ' is-dealing' : ''}">
       <div class="game-overview">
         ${cityFrontispiece()}
@@ -1247,13 +1255,13 @@ function showPractice(focus, dealing = false, showFinal = false) {
       </div>
       <section class="game-table" aria-label="Mesa">
         ${tableArt(prefs.tableCity)}
-        <div class="table-center">${tableHeading()}${tableCardsMarkup(view, chosen?.captureIds)}</div>
+        <div class="table-center">${tableHeading()}${tableCardsMarkup(view, [...practice.captures], myTurn && Boolean(practice.selected), practice.selected ? marked?.captureIds : [])}</div>
       </section>
       <section class="own-zone" aria-label="Tu mano">
         <p class="table-zone-label">Tu mano</p>
         ${hasRonda ? `<div class="ronda-notice">${icon('spark')} Tu ronda de ${esc(ronda.rank)} · Tres iguales · +2 puntos</div>` : ''}
         ${handMarkup(view.players[0], {
-          active: myTurn, selected: practice.selected, suggested: practice.hint?.cardId, action: 'practice-card',
+          active: myTurn, selected: practice.selected, suggested: marked?.cardId, action: 'practice-card',
         })}
       </section>
       <div class="action-panel">
@@ -1261,16 +1269,16 @@ function showPractice(focus, dealing = false, showFinal = false) {
           <strong>${esc(instruction)}</strong><span>${esc(detail)}</span>
         </div>
         <div class="move-controls">
-          ${moves.length > 1 ? `<button type="button" class="button outline option-button" data-action="practice-next-capture">Otra captura · ${practice.option + 1}/${moves.length}</button>` : ''}
-          <button type="button" class="button outline practice-hint" data-action="practice-hint" ${myTurn ? '' : 'disabled'}>Pista</button>
-          <button type="button" class="button gold play-button" data-action="practice-play" ${chosen ? '' : 'disabled'}>${esc(playLabelFor(chosen))} ${icon('arrow')}</button>
+          <button type="button" class="button outline practice-hint" data-action="practice-hint" ${myTurn ? '' : 'disabled'}>${['Pista', 'Marcar cartas', 'Ocultar pista'][practice.hintLevel]}</button>
+          <button type="button" class="button gold play-button" data-action="practice-play" ${myTurn && practice.selected ? '' : 'disabled'}>${chosen ? esc(playLabelFor(chosen)) : practice.selected ? 'Comprobar' : 'Jugar carta'} ${icon('arrow')}</button>
         </div>
       </div>
     </div>` : practiceFinish(view)}
   </section>
   <nav class="practice-links" aria-label="Opciones de la partida guiada">
     <button type="button" data-action="practice-lessons">Retos de reglas</button>
-    <button type="button" data-action="practice-restart">${playing ? 'Reiniciar' : 'Repetir práctica'}</button>
+    ${playing ? '<button type="button" data-action="tutorial-sums">Practicar sumas</button>' : ''}
+    <button type="button" data-action="practice-restart">Nuevo reparto</button>
   </nav>`);
   modal.scrollTop = playing ? scroll : 0;
   if (focus) modal.querySelector(playing ? focus : '#modal-title')?.focus({ preventScroll: true });
@@ -1285,19 +1293,19 @@ function playPracticeMove(move, playerId) {
   const next = applyMove(previous, { ...move, playerId, expectedRevision: previous.revision });
   practice.state = next;
   practice.selected = null;
-  practice.option = 0;
-  practice.hint = null;
+  practice.captures.clear();
+  practice.hintLevel = 0;
+  practice.feedback = '';
   const played = impactCards.get(move.cardId).rank;
   if (playerId === 0) {
-    practiceTechniques(move).forEach(technique => practice.learned.add(technique));
-    practice.recap = describePlay(move);
+    practice.recap = move.captureIds.length
+      ? `Recogiste ${move.captureIds.length + 1} cartas para tu cartón${move.points ? ` y sumaste ${move.points} puntos` : ''}.`
+      : `Dejaste ${rankInSentence(played)} en la mesa.`;
   }
   else {
     const action = move.captureIds.length ? `recogió ${move.captureIds.length + 1} cartas con un ${played}` : `dejó un ${played} en la mesa`;
     const points = move.points ? ` y ganó ${move.points} puntos` : '';
     practice.recap = next.deal !== previous.deal ? 'Tienes cinco cartas nuevas. La mesa sigue como quedó.' : `Don Julio ${action}${points}.`;
-    const hint = practiceHint(next);
-    if (hint && practiceTechniques(hint).some(technique => !practice.learned.has(technique))) practice.hint = hint;
   }
   const dealing = next.deal !== previous.deal;
   if (dealing) playSound('deal');
@@ -1339,16 +1347,18 @@ function resetTutorialAttempt() {
   tutorialCardId = null;
   tutorialCaptures.clear();
   tutorialFeedback = '';
-  tutorialHint = false;
+  tutorialHint = 0;
 }
 
-function openTutorial(track = tutorialTrack, restart = false) {
+function openTutorial(track = tutorialTrack, restart = false, completedSum = null) {
   const points = (screen === 'game' ? getView()?.rules.comboPoints : comboPoints) ?? 2;
   if (points !== tutorialComboPoints) {
     const all = createTutorialLessons(points);
     tutorialCourses = {
       starter: Object.keys(beginnerGuide).map(id => all.find(lesson => lesson.id === id)),
       extra: all.filter(lesson => !Object.hasOwn(beginnerGuide, lesson.id)),
+      // Independent attempts let a player repeat the sums without resetting the main course.
+      sums: ['suma-dos', 'suma'].map(id => ({ ...all.find(lesson => lesson.id === id) })),
     };
     tutorialComboPoints = points;
     tutorialSolved.clear();
@@ -1356,9 +1366,10 @@ function openTutorial(track = tutorialTrack, restart = false) {
   }
   if (restart || track !== tutorialTrack) {
     const course = tutorialCourses[track];
-    if (restart) course.forEach(lesson => tutorialSolved.delete(lesson.id));
+    if (restart) course.forEach(lesson => tutorialSolved.delete(lesson));
+    if (track === 'sums' && completedSum) tutorialSolved.set(course[0], completedSum);
     tutorialTrack = track;
-    const firstUnsolved = course.findIndex(lesson => !tutorialSolved.has(lesson.id));
+    const firstUnsolved = course.findIndex(lesson => !tutorialSolved.has(lesson));
     tutorialStep = firstUnsolved === -1 ? course.length : firstUnsolved;
     resetTutorialAttempt();
   }
@@ -1379,7 +1390,7 @@ function tutorialLinks({ back = false, complete = false } = {}) {
 function tutorialHeader(title, { step, total, solved } = {}) {
   return `<header class="tutorial-header">
     <button type="button" data-action="close-modal" aria-label="Salir de la práctica">${icon('back')}</button>
-    <span class="tutorial-header-label">${tutorialTrack === 'starter' ? 'Aprender a jugar' : 'Más retos'}</span>
+    <span class="tutorial-header-label">${tutorialTrack === 'sums' ? 'Practicar sumas' : tutorialTrack === 'starter' ? 'Aprender a jugar' : 'Más retos'}</span>
     ${step ? `<span class="tutorial-step-count">${step} de ${total}</span>` : ''}
   </header>
   ${step ? `<progress class="tutorial-meter" value="${solved}" max="${total}" aria-label="Retos completados"></progress>` : ''}
@@ -1421,30 +1432,40 @@ function tutorialHintText(lesson, route) {
   return route.captureIds.length === 1 ? 'Toca la carta marcada en la mesa.' : 'Toca las cartas marcadas en la mesa.';
 }
 
+const quizClues = {
+  'caida-limpia': 'Revisa el valor que elegiste para caída y limpia juntas al preparar la mesa.',
+  'ronda-privada': 'Cuenta las cartas del mismo valor y fíjate en cuándo las recibiste.',
+  carton: 'Calcula primero el cartón de 21 cartas. Luego comprueba hasta dónde puede subir el marcador por cartón.',
+  'empate-carton': 'Las dos pilas tienen el mismo tamaño. Fíjate en quién va a repartir después.',
+  'treinta-ocho': 'Con 38, importa cómo empezó la captura. ¿Igualaste la última carta del rival?',
+  'ronda-cierre': 'Identifica la bonificación del reparto y cuánto te falta para llegar a 40.',
+  'cuatro-iguales': 'Cuenta cuántos palos del mismo valor tienes. Compáralos con los tres de una ronda.',
+};
+
 function showTutorial(focus, keepScroll = false) {
   const scroll = modal.open && modalKind === 'tutorial' ? modal.scrollTop : 0;
   const lessons = tutorialCourses[tutorialTrack];
   const lesson = lessons[tutorialStep];
-  const count = lessons.filter(item => tutorialSolved.has(item.id)).length;
+  const count = lessons.filter(item => tutorialSolved.has(item)).length;
   if (!lesson) {
     showModal('tutorial', `${tutorialHeader('¡Listo para jugar!')}
       <div class="tutorial-game tutorial-finish" data-track="${tutorialTrack}">
         <div class="winner-symbol">${icon('trophy')}</div>
-        <p class="tutorial-feedback" data-tone="correct">${count} de ${lessons.length} retos completados. En una partida, al elegir tu carta, la mesa marca lo que puedes recoger.</p>
+        <p class="tutorial-feedback" data-tone="correct">${count} de ${lessons.length} retos completados. ${tutorialTrack === 'sums' ? 'Ya practicaste dos sumas distintas.' : 'En una partida, al elegir tu carta, la mesa marca lo que puedes recoger.'}</p>
         <div class="tutorial-actions">
           <button type="button" class="button primary" data-action="tutorial-easy">Jugar en Fácil ${icon('arrow')}</button>
+          ${tutorialTrack !== 'sums' ? '<button type="button" class="button outline" data-action="tutorial-sums">Practicar otra suma</button>' : ''}
         </div>
         ${tutorialLinks({ complete: true })}
       </div>`);
   } else {
-    const answer = tutorialSolved.get(lesson.id);
-    const [title, prompt, explanation] = beginnerGuide[lesson.id] ?? [lesson.title, lesson.prompt, lesson.explanation];
+    const answer = tutorialSolved.get(lesson);
+    const [title, prompt, explanation] = beginnerGuide[lesson.id] ?? [lesson.id === 'suma' ? 'Prueba otra suma' : lesson.title, lesson.prompt, lesson.explanation];
     const play = lesson.type === 'play';
     const hasBoard = Boolean(lesson.hand.length || lesson.table.length);
     const correct = lesson.choices.filter(choice => choice.correct);
     const route = correct.find(choice => choice.cardId === tutorialCardId) ?? correct[0];
-    const firstSteps = lesson.id === 'dejar-carta' || lesson.id === 'igualdad';
-    const guided = !answer && (tutorialHint || (firstSteps && !tutorialCardId));
+    const guided = !answer && tutorialHint === 2;
     const scores = answer?.after?.scores ?? lesson.scores;
     const gained = scores[0] - lesson.scores[0];
     const score = scores.some(Boolean) ? `<p class="tutorial-scoreline">Tú <strong>${scores[0]}</strong>${gained > 0 ? ` <span class="tutorial-score-gain">+${gained}</span>` : ''} · Rival <strong>${scores[1]}</strong></p>` : '';
@@ -1452,24 +1473,21 @@ function showTutorial(focus, keepScroll = false) {
       `<button type="button" class="button outline" data-action="tutorial-answer" data-answer="${esc(choice.id)}" ${guided && choice === route ? 'data-coach="true"' : ''}>${esc(choice.label)}</button>`
     ).join('')}</div>` : '';
     const tone = answer ? 'correct' : tutorialFeedback ? 'retry' : tutorialHint ? 'hint' : 'neutral';
-    const feedback = answer ? explanation : tutorialFeedback || (tutorialHint ? tutorialHintText(lesson, route) : '');
-    let instruction = prompt;
-    if (lesson.id === 'igualdad') {
-      instruction = !tutorialCardId ? 'Toca el 7 de tu mano.'
-        : tutorialCaptures.size ? 'Pulsa Recoger cartas.' : 'Toca el 7 de la mesa.';
-    }
+    const feedback = answer ? explanation : tutorialFeedback ||
+      (tutorialHint === 2 ? tutorialHintText(lesson, route) : tutorialHint ? (quizClues[lesson.id] ?? ruleClue(route.after?.move)) : '');
     const nextLabel = tutorialStep + 1 === lessons.length ? 'Terminar práctica' : 'Siguiente reto';
     const playLabel = tutorialCaptures.size ? 'Recoger cartas' : 'Jugar carta';
     showModal('tutorial', `${tutorialHeader(title, { step: tutorialStep + 1, total: lessons.length, solved: count })}
-      <div class="tutorial-game" data-lesson="${esc(lesson.id)}" data-track="${tutorialTrack}">
-        ${!answer || score ? `<div class="tutorial-prompt">${answer ? '' : `<p>${esc(instruction)}</p>`}${score}</div>` : ''}
+      <div class="tutorial-game" data-lesson="${esc(lesson.id)}" data-track="${tutorialTrack}" data-hint-level="${tutorialHint}">
+        ${!answer || score ? `<div class="tutorial-prompt">${answer ? '' : `<p>${esc(prompt)}</p>`}${score}</div>` : ''}
         ${hasBoard ? tutorialBoard(lesson, answer, guided ? route : null) : ''}
         ${choices}
         ${feedback ? `<div class="tutorial-feedback" id="tutorial-feedback" data-tone="${tone}" role="status" tabindex="-1">${answer ? `<strong>${icon('check')} ¡Bien jugado!</strong> ` : ''}${esc(feedback)}</div>` : ''}
         <div class="lesson-navigation tutorial-actions">
           ${answer
-            ? `<button type="button" class="button primary" data-action="tutorial-next">${nextLabel} ${icon('arrow')}</button>`
-            : `<button type="button" class="button outline" data-action="tutorial-hint" aria-pressed="${tutorialHint}">Pista ${icon('spark')}</button>${play && tutorialCardId
+            ? `<button type="button" class="button primary" data-action="tutorial-next">${nextLabel} ${icon('arrow')}</button>
+              ${lesson.id === 'suma-dos' && tutorialTrack === 'starter' ? '<button type="button" class="button outline" data-action="tutorial-sums" data-after-sum>Probar otra suma</button>' : ''}`
+            : `<button type="button" class="button outline" data-action="tutorial-hint">${['Pista', play ? 'Marcar cartas' : 'Ver pista', 'Ocultar pista'][tutorialHint]} ${icon('spark')}</button>${play && tutorialCardId
               ? `<button type="button" class="button primary" data-action="tutorial-play">${playLabel} ${icon('arrow')}</button>` : ''}`}
         </div>
         ${tutorialLinks({ back: tutorialStep > 0 })}
@@ -1490,7 +1508,7 @@ function selectTutorialStep(step) {
 
 function selectTutorialCard(cardId, fromTable) {
   const lesson = tutorialCourses[tutorialTrack][tutorialStep];
-  if (!lesson || lesson.type !== 'play' || tutorialSolved.has(lesson.id)) return;
+  if (!lesson || lesson.type !== 'play' || tutorialSolved.has(lesson)) return;
   if (fromTable) {
     if (!tutorialCardId || !lesson.table.some(card => card.id === cardId)) return;
     if (tutorialCaptures.has(cardId)) tutorialCaptures.delete(cardId);
@@ -1507,7 +1525,7 @@ function selectTutorialCard(cardId, fromTable) {
 
 function checkTutorialAnswer(answerId) {
   const lesson = tutorialCourses[tutorialTrack][tutorialStep];
-  if (!lesson || tutorialSolved.has(lesson.id)) return;
+  if (!lesson || tutorialSolved.has(lesson)) return;
   if (lesson.type === 'play' && !tutorialCardId) return;
   const answer = lesson.type === 'play' ? lesson.choices.find(choice =>
     choice.cardId === tutorialCardId &&
@@ -1519,7 +1537,7 @@ function checkTutorialAnswer(answerId) {
     showTutorial('#tutorial-feedback');
     return;
   }
-  tutorialSolved.set(lesson.id, answer);
+  tutorialSolved.set(lesson, answer);
   const animated = animateTable() && (lesson.hand.length || lesson.table.length);
   showTutorial('#tutorial-feedback', animated);
   const event = answer.after?.event?.kind;
@@ -1544,7 +1562,7 @@ function checkTutorialAnswer(answerId) {
 
 function advanceTutorial() {
   const lesson = tutorialCourses[tutorialTrack][tutorialStep];
-  if (lesson && tutorialSolved.has(lesson.id)) selectTutorialStep(tutorialStep + 1);
+  if (lesson && tutorialSolved.has(lesson)) selectTutorialStep(tutorialStep + 1);
 }
 
 function cartonExplanation(view) {
@@ -1579,7 +1597,7 @@ function showRoundSummary(view = getView(), inPractice = false) {
       <div class="carton-award" hidden>+${awarded[seat]} puntos · ${player.score}/40</div>
     </div>`).join('');
   showModal('round', `${modalHeader('Conteo del cartón', `Fin del ciclo ${view.round}`)}
-    <section class="carton-count" data-complete="false" aria-label="Cartas recogidas por jugador">
+    <section class="carton-count" data-mode="${inPractice ? 'practice' : 'game'}" data-complete="false" aria-label="Cartas recogidas por jugador">
       <div class="carton-stage">${players}</div>
       <p class="carton-status" role="status">Cartas recogidas</p>
       <div class="carton-receipt" hidden>
@@ -1702,39 +1720,51 @@ function handleAction(target) {
   else if (action === 'reset-feedback') { prefs.feedbackChallenge = 0; savePreferences(prefs); showSettings(); }
   else if (action === 'tutorial') openPractice();
   else if (action === 'practice-restart') openPractice(true);
-  else if (action === 'practice-lessons') openTutorial();
+  else if (action === 'practice-lessons') openTutorial('starter');
   else if (action === 'practice-card') {
+    if (practice.state.turn !== 0 || practice.state.status !== 'playing') return;
+    if (practice.selected !== target.dataset.card) {
+      practice.captures.clear();
+      if (practice.selected) practice.hintLevel = 0;
+    }
     practice.selected = target.dataset.card;
-    const hint = practice.hint;
-    const guidedOption = hint?.cardId === practice.selected ? practiceMoves().findIndex(move =>
-      move.captureIds.length === hint.captureIds.length && move.captureIds.every(id => hint.captureIds.includes(id))) : -1;
-    practice.option = Math.max(0, guidedOption);
-    practice.hint = null;
+    practice.feedback = '';
     showPractice(`[data-action="practice-card"][data-card="${CSS.escape(practice.selected)}"]`);
   }
-  else if (action === 'practice-next-capture') {
-    const moves = practiceMoves();
-    practice.option = (practice.option + 1) % moves.length;
-    showPractice('[data-action="practice-next-capture"]');
+  else if (action === 'practice-capture') {
+    const id = target.dataset.card;
+    if (!practice.selected || practice.state.turn !== 0 || !practice.state.table.some(card => card.id === id)) return;
+    if (practice.captures.has(id)) practice.captures.delete(id);
+    else practice.captures.add(id);
+    practice.feedback = '';
+    showPractice(`[data-action="practice-capture"][data-card="${CSS.escape(id)}"]`);
   }
   else if (action === 'practice-hint') {
-    const hint = practiceHint(practice.state);
-    if (hint) {
-      practice.hint = hint;
-      practice.selected = null;
-      practice.option = 0;
-      showPractice('[data-action="practice-hint"]');
-    }
+    if (practice.state.turn !== 0 || practice.state.status !== 'playing') return;
+    practice.hintLevel = (practice.hintLevel + 1) % 3;
+    practice.feedback = '';
+    showPractice('[data-action="practice-hint"]');
   }
   else if (action === 'practice-play') {
-    const move = practiceMoves()[practice.option];
-    if (move) playPracticeMove(move, 0);
+    if (!practice.selected || practice.state.turn !== 0 || practice.state.status !== 'playing') return;
+    const moves = practiceMoves();
+    const move = selectedPracticeMove(moves);
+    if (move) { playPracticeMove(move, 0); return; }
+    const partial = moves.some(option => [...practice.captures].every(id => option.captureIds.includes(id)));
+    practice.feedback = !practice.captures.size ? 'Esta carta puede recoger. Marca una o más cartas de la mesa.'
+      : partial ? 'Vas bien. Todavía faltan cartas para completar la jugada.'
+      : 'Esas cartas no forman una captura con la tuya. Prueba otra combinación.';
+    showPractice('.practice-coach');
   }
   else if (action === 'tutorial-restart') openTutorial(tutorialTrack, true);
+  else if (action === 'tutorial-sums') {
+    const completed = target.hasAttribute('data-after-sum') ? tutorialSolved.get(tutorialCourses[tutorialTrack][tutorialStep]) : null;
+    openTutorial('sums', true, completed);
+  }
   else if (action === 'tutorial-extra') openTutorial('extra');
   else if (action === 'tutorial-starter') openTutorial('starter');
   else if (action === 'tutorial-hint') {
-    tutorialHint = !tutorialHint;
+    tutorialHint = (tutorialHint + 1) % 3;
     tutorialFeedback = '';
     showTutorial('[data-action="tutorial-hint"]');
   }

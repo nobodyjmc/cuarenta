@@ -73,6 +73,10 @@ test('another legal base changes the table and still lets both players continue'
   const hint = practiceHint(state);
   assert.equal(hint.kind, 'sum');
   const match = legalMoves(state, 0).find((move) => move.cardId === hint.cardId && move.kind === 'match');
+  assert.deepEqual(practiceHint(state, hint.cardId, new Set([match.captureIds[0]])), match);
+  assert.deepEqual(practiceHint(state, hint.cardId, [hint.captureIds[1]]), hint);
+  assert.deepEqual(practiceHint(state, hint.cardId, [match.captureIds[0], hint.captureIds[1]]), hint);
+  assert.equal(practiceHint(state, 'unknown'), null);
   const suggested = play(state, hint);
   const alternative = play(state, match);
   assert.notDeepEqual(alternative.table, suggested.table);
@@ -95,6 +99,25 @@ test('replaying deals the same cards into a fresh game without changing another 
   assert.notEqual(replay.id, first.id);
   assert.equal(replay.revision, 0);
   assert.equal(next.revision, 1);
+});
+
+test('rematches give different playable Easy hands and keep the selected table rules', () => {
+  const openings = new Set();
+  // The initial shuffle for rematch 213 would finish immediately with four of a kind.
+  for (const rematch of [0, 1, 2, 3, 4, 213]) {
+    const state = createPracticeGame(4, rematch);
+    assertInvariant(state);
+    assert.equal(state.status, 'playing');
+    assert.equal(state.turn, 0);
+    assert.equal(state.difficulty, 'easy');
+    assert.equal(state.rules.comboPoints, 4);
+    const opening = state.players[0].hand.map(card => card.id).sort().join(',');
+    assert.equal(openings.has(opening), false);
+    openings.add(opening);
+    assert.deepEqual(createPracticeGame(4, rematch).deck, state.deck);
+    const chosen = state.players[0].hand.at(-1).id;
+    assert.equal(practiceHint(state, chosen).cardId, chosen);
+  }
 });
 
 test('the practice deck does not depend on browser UUID support', () => {

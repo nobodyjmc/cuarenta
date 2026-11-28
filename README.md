@@ -1,8 +1,10 @@
-# Cuarenta · Versión 0.23.0
+# Cuarenta · Versión 0.24.0
 
 Juego ecuatoriano de cartas para jugar contra Don Julio o con otra persona en el mismo dispositivo. Puedes escoger una de seis mesas ilustradas y practicar con una mano guiada. [Jugar en el navegador](https://nobodyjmc.github.io/cuarenta/).
 
 ## Versión para probar en línea
+
+**Aprender a jugar** abre una mesa de práctica a pantalla completa. Escoge una carta de tu mano, toca las cartas de la mesa que quieras recoger y confirma la jugada. La primera pista explica qué buscar y la segunda señala las cartas. Puedes practicar otra mano con Don Julio o repasar las sumas y la diferencia entre una pareja y una caída.
 
 Cada ciudad tiene un grabado panorámico en la cabecera. Al cambiar el color del paño en **Personalizar mesa**, el grabado adopta ese tono y el juego recuerda la elección para esa ciudad. La etiqueta **Última** identifica la última carta jugada mientras siga en la mesa.
 
@@ -62,7 +64,7 @@ Los **Sonidos de la mesa** vienen activados y se oyen desde el primer reparto vi
 
 Una captura por suma empieza con **exactamente dos cartas numéricas** de la mesa. Por ejemplo, un 6 recoge 2 + 4; A + 2 + 3 no vale aunque dé 6. Después de la suma puedes recoger las cartas consecutivas de la escalera. El motor y el tutorial aplican la misma regla, con las opciones de ronda y caída propias de esta mesa. La mecánica de suma de dos cartas está descrita en el [reglamento del Torneo Internacional de Cuarenta](https://es.scribd.com/document/612816076/REGLAS-DEL-TORNEO-DE-CUARENTA).
 
-Desde el inicio, toca **Aprender a jugar** para jugar un ciclo guiado en Fácil contra Don Julio. Puedes elegir cualquier jugada válida. La mesa marca las cartas que recoge cada opción y **Pista** te sugiere una jugada. Los repartos están preparados para practicar igualdad, suma, escalera, caída, limpia y ronda. Al cerrar el ciclo ves cómo se cuenta el cartón. Abre **Retos de reglas** para practicar situaciones como el cierre desde 38 o la caída a la ronda. Al terminar puedes jugar en Fácil, elegir otro nivel o jugar con otra persona. La práctica usa tu variante de puntos de caída y limpia y conserva tu partida guardada.
+Desde el inicio, toca **Aprender a jugar** para jugar un ciclo guiado en Fácil contra Don Julio. Puedes elegir cualquier jugada válida. Si marcas una combinación incompleta, puedes corregirla en el mismo turno. La primera práctica ofrece ocasiones para probar igualdad, suma, escalera, caída, limpia y ronda. Con **Nuevo reparto** cambian las cartas. Al cerrar el ciclo ves cómo se cuenta el cartón. Abre **Retos de reglas** para practicar situaciones como el cierre desde 38 o la caída a la ronda. Al terminar puedes jugar en Fácil, elegir otro nivel o jugar con otra persona. La práctica usa tu variante de puntos de caída y limpia y conserva tu partida guardada.
 
 El archivo contiene todo el juego: no necesita instalación, conexión, cuentas ni recursos externos. Para volver, abre el mismo archivo en el mismo navegador. Si este permite el almacenamiento local, aparece **Continuar partida**. El guardado de archivos locales depende del navegador; mover el HTML, usar modo privado o borrar los datos puede impedir recuperar la partida. El juego avisa si no puede guardar.
 

@@ -14,20 +14,25 @@ function seededRandom(seed) {
   };
 }
 
-export function createPracticeGame(comboPoints = 2) {
-  const random = seededRandom(PRACTICE_SEED);
+export function createPracticeGame(comboPoints = 2, rematch = 0) {
+  const random = seededRandom(PRACTICE_SEED + Math.imul(rematch, 0x9e3779b9));
   // Reserve one random draw for the engine's fallback ID without using it to
   // shuffle. That keeps the cards identical even in browsers without randomUUID.
-  let needsId = !globalThis.crypto?.randomUUID;
   random();
-  return createGame({
-    difficulty: 'easy', dealer: 1, comboPoints,
-    random: () => {
-      if (!needsId) return random();
-      needsId = false;
-      return Math.random();
-    },
-  });
+  let state;
+  do {
+    let needsId = !globalThis.crypto?.randomUUID;
+    state = createGame({
+      difficulty: 'easy', dealer: 1, comboPoints,
+      random: () => {
+        if (!needsId) return random();
+        needsId = false;
+        return Math.random();
+      },
+    });
+    // An opening with four of a kind is already over, so give the learner a playable deal.
+  } while (state.status !== 'playing');
+  return state;
 }
 
 export function choosePracticeReply(state) {
@@ -47,7 +52,10 @@ function hintValue(move) {
     Number(move.kind === 'match') * 0.1;
 }
 
-export function practiceHint(state) {
-  const moves = legalMoves(publicView(state, 0), 0);
-  return moves.reduce((best, move) => !best || hintValue(move) > hintValue(best) ? move : best, null);
+export function practiceHint(state, cardId = null, capturedIds = []) {
+  const moves = legalMoves(publicView(state, 0), 0).filter(move => cardId === null || move.cardId === cardId);
+  const selected = [...capturedIds];
+  const compatible = moves.filter(move => selected.every(id => move.captureIds.includes(id)));
+  const candidates = compatible.length ? compatible : moves;
+  return candidates.reduce((best, move) => !best || hintValue(move) > hintValue(best) ? move : best, null);
 }
