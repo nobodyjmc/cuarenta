@@ -14,6 +14,10 @@ import { PrivateTableClient } from './private-client.js';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#modal');
+const tableScrollPositions = new WeakMap();
+const tableSizeObserver = typeof ResizeObserver === 'function'
+  ? new ResizeObserver(entries => entries.forEach(({ target }) => fitTableScroll(target)))
+  : null;
 const session = new LocalSession();
 const prefs = loadPreferences();
 let screen = 'home';
@@ -155,6 +159,7 @@ function shell(content) {
 }
 
 function renderHome() {
+  detachTableScroll(app);
   const saved = session.view(0);
   const canResume = saved && saved.status !== 'finished';
   app.innerHTML = shell(`<section class="quick-home studio-home" aria-labelledby="setup-heading">
@@ -333,7 +338,77 @@ function cityFrontispiece() {
 }
 
 function tableHeading() {
-  return '<div class="craft-table-heading"><p class="table-zone-label">Mesa</p></div>';
+  return '<div class="craft-table-heading"><p class="table-zone-label">Mesa</p><button type="button" class="table-scroll-step" data-action="scroll-table" hidden>Ver más ↓</button></div>';
+}
+
+function updateTableScrollButton(board) {
+  const button = board.previousElementSibling?.querySelector('.table-scroll-step');
+  if (!button) return;
+  const limit = board.scrollHeight - board.clientHeight;
+  button.hidden = limit <= 1;
+  if (button.hidden) {
+    board.removeAttribute('tabindex');
+    return;
+  }
+  board.tabIndex = 0;
+  const atEnd = board.scrollTop >= limit - 1;
+  const label = atEnd ? 'Volver arriba ↑' : 'Ver más ↓';
+  if (button.textContent !== label) button.textContent = label;
+  button.setAttribute('aria-label', atEnd ? 'Volver a las primeras cartas de la mesa' : 'Ver más cartas de la mesa');
+}
+
+function lastRowScrollTop(board) {
+  const limit = Math.max(0, board.scrollHeight - board.clientHeight);
+  const label = board.lastElementChild?.querySelector('.last-card-label');
+  if (!limit || !label) return limit;
+  // A short viewport may only fit the top of a card. Keep its badge and index visible.
+  const bounds = board.getBoundingClientRect();
+  const badge = label.getBoundingClientRect();
+  const start = document.documentElement.classList.contains('is-rotated-view')
+    ? bounds.right - badge.right : badge.top - bounds.top;
+  return Math.max(0, Math.min(limit, board.scrollTop + start - 2));
+}
+
+function fitTableScroll(board) {
+  const position = tableScrollPositions.get(board);
+  if (!position) return;
+  // Showing the navigation button can itself change the height left for cards.
+  updateTableScrollButton(board);
+  const end = lastRowScrollTop(board);
+  if (position.follow) board.scrollTop = end;
+  position.follow = board.scrollTop >= end - 1;
+  position.height = board.clientHeight;
+  position.width = board.clientWidth;
+  updateTableScrollButton(board);
+}
+
+function detachTableScroll(container) {
+  const board = container.querySelector('.table-cards-many');
+  if (!board) return null;
+  tableSizeObserver?.unobserve(board);
+  const follow = board.scrollTop >= lastRowScrollTop(board) - 1;
+  return { key: board.dataset.tableKey, tail: board.dataset.tableTail, top: board.scrollTop,
+    count: board.childElementCount, follow };
+}
+
+function restoreTableScroll(container, previous) {
+  const board = container.querySelector('.table-cards-many');
+  if (!board) return;
+  const sameTable = previous?.key === board.dataset.tableKey;
+  // Drops append to the table. On a selection or capture, keep the reader's place.
+  const newDrop = !sameTable || (previous.tail !== board.dataset.tableTail &&
+    (board.childElementCount > previous.count || board.lastElementChild.classList.contains('last-card')));
+  const position = { follow: newDrop || previous.follow };
+  tableScrollPositions.set(board, position);
+  if (!newDrop) board.scrollTop = previous.top;
+  fitTableScroll(board);
+  board.addEventListener('scroll', () => {
+    // A resize can also emit scroll events while the browser clamps its old offset.
+    if (position.width !== board.clientWidth || position.height !== board.clientHeight) return;
+    position.follow = board.scrollTop >= lastRowScrollTop(board) - 1;
+    updateTableScrollButton(board);
+  }, { passive: true });
+  tableSizeObserver?.observe(board);
 }
 
 function tableCardsMarkup(view, captureIds = [], picking = false, suggested = []) {
@@ -345,7 +420,9 @@ function tableCardsMarkup(view, captureIds = [], picking = false, suggested = []
     interactive: picking, action: 'practice-capture', coach: suggested.includes(card.id),
     last: view.lastPlay?.cardId === card.id,
   })).join('');
-  return `<div class="table-cards" data-table-density="${density}" style="--table-card-count:${count}" aria-label="Cartas sobre la mesa">${cards || '<div class="empty-table">Mesa vacía</div>'}</div>`;
+  const crowded = count >= 6;
+  const metadata = crowded ? ` data-table-key="${esc(view.id)}/${view.round}" data-table-tail="${esc(view.table[count - 1].id)}"` : '';
+  return `<div class="table-cards${crowded ? ' table-cards-many' : ''}" data-table-density="${density}"${metadata} style="--table-card-count:${count}" role="${crowded ? 'region' : 'group'}" aria-label="Cartas sobre la mesa">${cards || '<div class="empty-table">Mesa vacía</div>'}</div>`;
 }
 
 function handMarkup(player, { active, selected, suggested, action = 'select-card' }) {
@@ -389,6 +466,7 @@ function renderGame(dealDelay) {
     : v.status === 'finished' ? '<button class="button primary play-button" data-action="result">Ver resultado</button>'
       : `<button class="button primary play-button" data-action="play" ${chosen ? '' : 'disabled'}>${esc(playLabelFor(chosen))} ${icon('arrow')}</button>`;
 
+  const tableScroll = detachTableScroll(app);
   app.innerHTML = shell(`
     <div class="game-layout">
       <section class="game-column${locked ? ' is-locked' : ''}" aria-label="Partida de Cuarenta">
@@ -424,6 +502,7 @@ function renderGame(dealDelay) {
       </section>
     </div>`);
   updateGameOrientation();
+  restoreTableScroll(app, tableScroll);
   const column = app.querySelector('.game-column');
   const table = app.querySelector('.game-table');
   const dealKey = `${v.id}/${v.round}/${v.deal}`;
@@ -691,13 +770,16 @@ function showModal(kind, content) {
   cancelBot();
   if (kind !== 'practice') cancelPracticeReply();
   if (!modal.open) lastFocus = document.activeElement;
+  const tableScroll = modal.open ? detachTableScroll(modal) : null;
   modalKind = kind;
   modal.dataset.kind = kind;
   modal.innerHTML = content;
   if (!modal.open) modal.showModal();
+  if (kind === 'practice') restoreTableScroll(modal, tableScroll);
 }
 
 function closeModal(resume = true) {
+  detachTableScroll(modal);
   cartonCount?.cancel();
   cartonCount = null;
   if (!privateGame && (modalKind === 'private-wait' || modalKind === 'private-setup')) stopPrivateTable();
@@ -1667,6 +1749,13 @@ function handleAction(target) {
     presentGameStatus();
   }
   else if (action === 'table-layout') changeTableLayout(target.dataset.layout);
+  else if (action === 'scroll-table') {
+    const board = target.closest('.table-center').querySelector('.table-cards-many');
+    if (!board) return;
+    const limit = board.scrollHeight - board.clientHeight;
+    board.scrollTop = board.scrollTop >= limit - 1 ? 0 : board.scrollTop + Math.max(1, board.clientHeight - 16);
+    updateTableScrollButton(board);
+  }
   else if (action === 'reveal') {
     const v = getView();
     viewer = v.turn;

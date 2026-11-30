@@ -75,7 +75,7 @@ function svgRoot(label, contents) {
 }
 
 function corner(rank, suit) {
-  return `<g fill="${suit.color}"><text x="11.5" y="19.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="700">${escapeXml(rank)}</text>${pip(suit, 11.5, 28, 8.5)}</g>`;
+  return `<g class="card-corner" fill="${suit.color}"><text x="11.5" y="19.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="700">${escapeXml(rank)}</text>${pip(suit, 11.5, 28, 8.5)}</g>`;
 }
 
 function court(rank, suit) {
@@ -113,7 +113,7 @@ export function cardSvg(card) {
     ).join('');
     center = `<g class="standard-figure">${court(rank, suit)}</g>${portraits}`;
   }
-  return svgRoot(`${RANK_NAMES[rank]} de ${suit.name}`, `<rect x=".7" y=".7" width="98.6" height="142.6" rx="5.5" fill="${COLORS.paper}" stroke="${COLORS.border}" stroke-width="1.1"/><rect x="3.2" y="3.2" width="93.6" height="137.6" rx="3.5" fill="none" stroke="#fff8e7" stroke-width="1.2"/><path d="M24 6h52M24 138h52M6 40v64m88-64v64" stroke="${COLORS.border}" stroke-width=".4" opacity=".65"/><g fill="${COLORS.gold}" opacity=".15"><circle cx="6" cy="36" r=".8"/><circle cx="94" cy="108" r=".8"/><circle cx="82" cy="8" r=".6"/><circle cx="18" cy="136" r=".6"/><circle cx="8" cy="119" r=".5"/><circle cx="92" cy="25" r=".5"/></g>${corners}<g transform="rotate(180 50 72)">${corners}</g>${center}`);
+  return svgRoot(`${RANK_NAMES[rank]} de ${suit.name}`, `<rect x=".7" y=".7" width="98.6" height="142.6" rx="5.5" fill="${COLORS.paper}" stroke="${COLORS.border}" stroke-width="1.1"/><rect x="3.2" y="3.2" width="93.6" height="137.6" rx="3.5" fill="none" stroke="#fff8e7" stroke-width="1.2"/><path d="M24 6h52M24 138h52M6 40v64m88-64v64" stroke="${COLORS.border}" stroke-width=".4" opacity=".65"/><g fill="${COLORS.gold}" opacity=".15"><circle cx="6" cy="36" r=".8"/><circle cx="94" cy="108" r=".8"/><circle cx="82" cy="8" r=".6"/><circle cx="18" cy="136" r=".6"/><circle cx="8" cy="119" r=".5"/><circle cx="92" cy="25" r=".5"/></g>${corners}<g transform="rotate(180 50 72)">${corners}</g><g class="card-illustration">${center}</g>`);
 }
 
 /** Symmetric ornamental back, deliberately independent of the hidden card. */

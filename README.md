@@ -1,8 +1,10 @@
-# Cuarenta · Versión 0.24.0
+# Cuarenta · Versión 0.24.1
 
 Juego ecuatoriano de cartas para jugar contra Don Julio o con otra persona en el mismo dispositivo. Puedes escoger una de seis mesas ilustradas y practicar con una mano guiada. [Jugar en el navegador](https://nobodyjmc.github.io/cuarenta/).
 
 ## Versión para probar en línea
+
+Desde seis cartas, la mesa organiza los naipes en filas y resalta el valor y el palo. Si las filas ocupan más espacio del disponible, puedes recorrerlas dentro del paño. Tu mano y el botón de jugar siguen a la vista.
 
 **Aprender a jugar** abre una mesa de práctica a pantalla completa. Escoge una carta de tu mano, toca las cartas de la mesa que quieras recoger y confirma la jugada. La primera pista explica qué buscar y la segunda señala las cartas. Puedes practicar otra mano con Don Julio o repasar las sumas y la diferencia entre una pareja y una caída.
 

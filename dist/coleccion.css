@@ -348,6 +348,77 @@
   padding-top: 29px;
   row-gap: var(--label-gap);
 }
+
+/* Keep ranks readable. If another row can't fit, only the felt scrolls. */
+:is(.app-viewport.is-playing .workspace[data-table-layout], #modal[data-kind="practice"]) .table-cards-many {
+  --dense-gap: 6px;
+  --dense-row-gap: 8px;
+  gap: var(--dense-row-gap) var(--dense-gap);
+  align-content: safe center;
+  padding: 6px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #ecd4a0a6 transparent;
+}
+.table-cards-many { --dense-columns: 3; }
+.table-cards-many:has(> :nth-child(7)) { --dense-columns: 4; }
+.table-cards-many:has(> :nth-child(9)) { --dense-columns: 5; }
+:is(.app-viewport.is-playing .workspace[data-table-layout], #modal[data-kind="practice"]) .table-cards-many:has(.last-card) {
+  --dense-row-gap: 24px;
+  row-gap: var(--dense-row-gap);
+  padding-top: 25px;
+}
+:is(.app-viewport.is-playing .workspace[data-table-layout], #modal[data-kind="practice"]) .table-cards-many > .playing-card {
+  --dense-width: calc((100cqw - (var(--dense-columns) - 1) * var(--dense-gap) - 1px) / var(--dense-columns));
+  --dense-height: calc((100cqh - var(--dense-row-gap)) / 2 / 1.44);
+  flex: none;
+  width: clamp(56px, min(var(--dense-width), var(--dense-height)), 94px);
+}
+.table-cards-many .last-card > .last-card-label { bottom: calc(100% + 4px); }
+/* Corner indices share the artwork's 100 × 144 coordinate system. */
+.table-cards-many > .playing-card .card-corner > text {
+  font-size: 33px;
+  transform: translate(8px, 11px);
+}
+.table-cards-many > .playing-card .card-corner > g {
+  transform: translate(43px, 20px) scale(.96);
+}
+.table-cards-many > .playing-card .card-illustration {
+  transform: translate(14px, 20.16px) scale(.72);
+}
+.table-cards-many:focus-visible {
+  outline: 2px solid #fff0cb;
+  outline-offset: -3px;
+}
+.craft-table-heading .table-scroll-step:not([hidden]) {
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid #e6d4ac85;
+  border-radius: 5px;
+  color: #fff4d6;
+  background: #16100ce0;
+  font: 600 12px/1.1 var(--sans);
+  cursor: pointer;
+}
+.craft-table-heading .table-scroll-step[hidden] { display: none; }
+
+@media (max-width: 360px) and (orientation: portrait) {
+  :is(.app-viewport.is-playing:not(.is-compact-play) .workspace[data-table-layout], #modal[data-kind="practice"]) .table-center:has(.table-cards-many) {
+    padding-inline: 0;
+  }
+  :is(.app-viewport.is-playing:not(.is-compact-play) .workspace[data-table-layout], #modal[data-kind="practice"]) .table-cards-many {
+    --dense-gap: 3px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 400px) and (max-height: 650px) and (orientation: portrait) {
+  .app-viewport.is-playing:not(.is-compact-play) .game-column:has(.table-cards-many) {
+    --hand-card-max: 66px;
+  }
+  .app-viewport.is-playing:not(.is-compact-play) .game-column:has(.table-cards-many) .city-frontispiece {
+    max-height: 50px;
+  }
+}
 #modal[data-kind="tutorial"] .tutorial-table:has(.last-card) {
   padding-top: 29px;
 }
