@@ -6856,6 +6856,155 @@ svg.aside-panel-icon {
   padding: 12px 14px;
 }
 
+/* The opening draw uses the same felt, printed stock and city engraving as play. */
+#modal[open][data-kind="dealer-draw"] {
+  width: min(440px, calc(100% - 20px));
+  max-height: calc(100dvh - 18px);
+  padding: clamp(14px, 4vw, 25px);
+  container: dealer-dialog / inline-size;
+  border: 1px solid #7b694b;
+  border-radius: 13px;
+  color: #f6e8cb;
+  background: #14120f;
+}
+.dealer-draw {
+  --draw-card: clamp(65px, 22cqw, 96px);
+  --draw-sign: clamp(38px, 14cqw, 62px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: center;
+  gap: 10px;
+}
+.dealer-draw .dealer-draw-heading {
+  margin: 0;
+  padding-inline-end: 35px;
+  font: italic 700 clamp(26px, 7.2cqw, 35px)/1.08 Georgia, serif;
+  letter-spacing: -.035em;
+}
+.dealer-draw .dealer-draw-close {
+  position: absolute;
+  inset: -6px -6px auto auto;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-color: #6d604c;
+  background: #201b14;
+  color: #f6e8cb;
+}
+.dealer-draw :is(.dealer-draw-intro, .dealer-draw-status) {
+  margin: 0;
+  font: 450 clamp(14px, 4cqw, 16px)/1.4 var(--sans);
+  color: #e1d4bb;
+  overflow-wrap: anywhere;
+}
+.dealer-draw .dealer-draw-status { color: #fff1d1; font-weight: 650; }
+.dealer-draw-felt {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--draw-sign) + 14px) 10px 14px;
+  min-height: calc(var(--draw-card) * 1.44 + var(--draw-sign) + 65px);
+  overflow: hidden;
+  border: 1px solid #a38b61;
+  border-radius: 9px;
+  background-color: var(--felt-edge);
+  background-image: var(--classic-felt);
+  background-size: cover, 255px 255px, cover;
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-blend-mode: normal, overlay, normal;
+  box-shadow: inset 0 0 0 3px #120e0b66, inset 0 0 0 4px #e5c99a40;
+}
+.dealer-draw-felt::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--draw-sign);
+  border-bottom: 2px solid #30251d;
+  pointer-events: none;
+}
+.dealer-draw-pile {
+  display: grid;
+  place-items: center;
+  gap: 11px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff1d1;
+  cursor: pointer;
+}
+.dealer-draw-pile > :is(svg,.playing-card) {
+  box-shadow: 1px 2px #cbb47e, 2px 3px #443322, 3px 5px #d9c79c, 4px 6px #5a4935, 5px 9px 10px #0007;
+  transform: rotate(-5deg);
+}
+.dealer-draw-pile > :is(svg,.playing-card),
+.dealer-draw-seat > :is(svg,.playing-card) {
+  display: block;
+  width: var(--draw-card);
+  height: auto;
+  aspect-ratio: 100 / 144;
+  border-radius: 5px;
+}
+.dealer-draw-pile-label, .dealer-draw-name {
+  justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: 4px;
+  color: #f8eccf;
+  background: #19140ee8;
+  font: 650 14px/1.2 var(--sans);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.dealer-draw-pair {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: start;
+  gap: clamp(8px, 4cqw, 18px);
+  width: min(100%, calc(var(--draw-card) * 3.2));
+}
+.dealer-draw-seat { display: grid; justify-items: center; gap: 8px; margin: 0; min-width: 0; }
+.dealer-draw-seat[data-winner="true"] > :is(svg,.playing-card) {
+  outline: 2px solid #ffdf9d;
+  outline-offset: 2px;
+  box-shadow: 0 3px 8px #1e1309a6;
+}
+.dealer-draw-seat[data-winner="true"] .dealer-draw-name { color: #2c2114; background: #f5dfa9; }
+.dealer-draw-action.button { width: 100%; min-height: 44px; }
+.dealer-draw button:focus-visible { outline: 3px solid #ffdda0; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dealer-draw-seat > :is(svg,.playing-card) { animation: dealer-draw-reveal .32s ease-out both; }
+  .dealer-draw-seat:nth-child(2) > :is(svg,.playing-card) { animation-delay: .09s; }
+}
+@keyframes dealer-draw-reveal {
+  from { opacity: .15; transform: perspective(450px) rotateY(-63deg) translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #modal[open][data-kind="dealer-draw"] { width: min(680px, calc(100% - 18px)); padding: 12px 16px; }
+}
+.is-rotated-view #modal[open][data-kind="dealer-draw"] {
+  width: min(680px, calc(var(--rotated-width) - 18px));
+  max-width: none;
+  max-height: calc(var(--rotated-height) - 14px);
+  padding: 12px 16px;
+}
+@container dealer-dialog (min-width: 440px) {
+  .dealer-draw {
+    --draw-card: 66px;
+    --draw-sign: 36px;
+    grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
+    column-gap: 16px;
+    align-content: center;
+  }
+  .dealer-draw-felt { grid-area: 1 / 1 / span 4; align-self: stretch; }
+  .dealer-draw :is(.dealer-draw-heading, .dealer-draw-intro, .dealer-draw-status, .dealer-draw-action) { grid-column: 2; }
+  .dealer-draw .dealer-draw-heading { font-size: 27px; }
+}
+
 /* Each choice shows the same inked sign that appears on its table. */
 #modal .city-options .city-option {
   position: relative;
@@ -6903,6 +7052,7 @@ svg.aside-panel-icon {
 }
 
 /* Use the print's luminance for detail, then tint its paper and ink with the selected cloth. */
+.dealer-draw-felt::before,
 .city-frontispiece,
 #modal .city-option-print,
 #modal .felt-preview .taller-city-print[data-follow-city],
@@ -7109,11 +7259,17 @@ function dealHands(state, random) {
   }
 }
 
-function createGame({ mode = 'solo', names = ['Tú', mode === 'solo' ? DEFAULT_BOT_NAME : 'Jugador 2'], comboPoints = 2, difficulty = 'medium', random, dealer } = {}) {
+function localGameOptions({ mode = 'solo', names = ['Tú', mode === 'solo' ? DEFAULT_BOT_NAME : 'Jugador 2'], comboPoints = 2, difficulty = 'medium' } = {}) {
   if (!['solo', 'pass'].includes(mode)) fail('Modalidad desconocida.');
   if (!DIFFICULTIES.includes(difficulty)) fail('Dificultad desconocida.');
   if (![2, 4].includes(comboPoints)) fail('Caída y limpia debe valer 2 o 4 puntos.');
   if (!Array.isArray(names) || names.length !== 2 || names.some((name) => typeof name !== 'string' || !name.trim())) fail('Se necesitan dos nombres.');
+  return { mode, names: names.map(name => name.trim().slice(0, 20)), comboPoints, difficulty };
+}
+
+function createGame(options = {}) {
+  const { mode, names, comboPoints, difficulty } = localGameOptions(options);
+  const { random, dealer } = options;
   if (dealer !== undefined && ![0, 1].includes(dealer)) fail('Repartidor inválido.');
   const selectedDealer = dealer ?? randomInt(2, random);
   const state = {
@@ -7122,7 +7278,7 @@ function createGame({ mode = 'solo', names = ['Tú', mode === 'solo' ? DEFAULT_B
     revision: 0,
     rules: { id: `cuarenta-local-v2-combo-${comboPoints}`, comboPoints },
     mode, difficulty, rondas: [null, null],
-    players: names.map((name, id) => ({ id, name: name.trim().slice(0, 20), hand: [], score: 0, captured: [] })),
+    players: names.map((name, id) => ({ id, name, hand: [], score: 0, captured: [] })),
     deck: shuffle(createDeck(), random), table: [], discarded: [],
     dealer: selectedDealer, turn: 1 - selectedDealer, round: 1, deal: 1,
     status: 'playing', winner: null, lastPlay: null,
@@ -7345,7 +7501,7 @@ function publicView(state, playerId) {
   });
 }
 
-return Object.freeze({ "RANKS": RANKS, "SUITS": SUITS, "DEFAULT_BOT_NAME": DEFAULT_BOT_NAME, "createDeck": createDeck, "createGame": createGame, "legalMoves": legalMoves, "applyMove": applyMove, "advanceRound": advanceRound, "assertInvariant": assertInvariant, "publicView": publicView });
+return Object.freeze({ "RANKS": RANKS, "SUITS": SUITS, "DEFAULT_BOT_NAME": DEFAULT_BOT_NAME, "createDeck": createDeck, "randomInt": randomInt, "localGameOptions": localGameOptions, "createGame": createGame, "legalMoves": legalMoves, "applyMove": applyMove, "advanceRound": advanceRound, "assertInvariant": assertInvariant, "publicView": publicView });
 })();
 
 __cuarentaModules["js/bot.js"] = (() => {
@@ -8969,9 +9125,67 @@ function playCardSound(context, effect) {
 return Object.freeze({ "playCardSound": playCardSound });
 })();
 
+__cuarentaModules["js/dealer-draw.js"] = (() => {
+const { createDeck: createDeck, localGameOptions: localGameOptions, randomInt: randomInt, RANKS: RANKS } = __cuarentaModules["js/engine.js"];
+
+
+
+// Only the exposed cards are saved. The playing deck is dealt separately.
+const deck = createDeck();
+const cardsById = new Map(deck.map(card => [card.id, card]));
+
+function newDealerDraw(options) {
+  return { options: localGameOptions(options), drawn: [] };
+}
+
+function restoreDealerDraw(saved) {
+  const invalid = () => { throw new Error('Sorteo guardado incoherente.'); };
+  if (!saved?.options || !Array.isArray(saved.drawn)) invalid();
+  if (!['mode', 'names', 'difficulty', 'comboPoints'].every(key => Object.hasOwn(saved.options, key))) invalid();
+  const ids = saved.drawn;
+  if (ids.length > deck.length || ids.length % 2 !== 0 || new Set(ids).size !== ids.length) invalid();
+  if (ids.some(id => !cardsById.has(id))) invalid();
+  // Every pair before the one on display must have been a tie.
+  for (let i = 0; i < ids.length - 2; i += 2) {
+    if (cardsById.get(ids[i]).rank !== cardsById.get(ids[i + 1]).rank) invalid();
+  }
+  return { options: localGameOptions(saved.options), drawn: ids.slice() };
+}
+
+function dealerOf(draw) {
+  if (!draw.drawn.length) return null;
+  const [left, right] = draw.drawn.slice(-2).map(id => RANKS.indexOf(cardsById.get(id).rank));
+  if (left === right) return null;
+  return left > right ? 0 : 1;
+}
+
+function dealerDrawView(draw) {
+  if (!draw) return null;
+  return {
+    options: structuredClone(draw.options),
+    cards: draw.drawn.slice(-2).map(id => ({ ...cardsById.get(id) })),
+    dealer: dealerOf(draw),
+  };
+}
+
+function takeDealerPair(draw, random) {
+  if (dealerOf(draw) !== null) throw new Error('El sorteo ya tiene un repartidor.');
+  // Twenty successive ties can exhaust the pack. Return all cards before retrying.
+  const previous = draw.drawn.length === deck.length ? [] : draw.drawn;
+  const available = deck.filter(card => !previous.includes(card.id));
+  const [first] = available.splice(randomInt(available.length, random), 1);
+  const second = available[randomInt(available.length, random)];
+  return { options: draw.options, drawn: [...previous, first.id, second.id] };
+}
+
+return Object.freeze({ "newDealerDraw": newDealerDraw, "restoreDealerDraw": restoreDealerDraw, "dealerDrawView": dealerDrawView, "takeDealerPair": takeDealerPair });
+})();
+
 __cuarentaModules["js/session.js"] = (() => {
 const { createGame: createGame, applyMove: applyMove, advanceRound: advanceRound, publicView: publicView, assertInvariant: assertInvariant } = __cuarentaModules["js/engine.js"];
+const { newDealerDraw: newDealerDraw, restoreDealerDraw: restoreDealerDraw, dealerDrawView: dealerDrawView, takeDealerPair: takeDealerPair } = __cuarentaModules["js/dealer-draw.js"];
 const { TABLE_CITIES: TABLE_CITIES } = __cuarentaModules["js/table-art.js"];
+
 
 
 
@@ -9044,6 +9258,8 @@ function validateSavedState(state) {
 
 class LocalSession {
   #state = null;
+  #draw = null;
+  #savedDraw = null;
   #storage;
   warning = '';
 
@@ -9054,9 +9270,14 @@ class LocalSession {
       const saved = this.#storage?.getItem(SAVE_KEY);
       if (saved) {
         const envelope = JSON.parse(saved);
-        if (envelope.format !== 1 || !envelope.state || !['solo', 'pass'].includes(envelope.state.mode)) throw new Error('Formato no compatible');
-        validateSavedState(envelope.state);
-        this.#state = envelope.state;
+        if (envelope.format === 2) {
+          this.#draw = restoreDealerDraw(envelope.draw);
+          this.#savedDraw = saved;
+        } else {
+          if (envelope.format !== 1 || !['solo', 'pass'].includes(envelope.state?.mode)) throw new Error('Formato no compatible');
+          validateSavedState(envelope.state);
+          this.#state = envelope.state;
+        }
       }
     } catch {
       this.warning = 'La partida guardada no se pudo recuperar. Puedes iniciar una nueva.';
@@ -9065,9 +9286,40 @@ class LocalSession {
 
   get hasGame() { return this.#state !== null; }
   get revision() { return this.#state?.revision ?? -1; }
+  get dealerDraw() { return dealerDrawView(this.#draw); }
 
   view(playerId = 0) {
     return this.#state ? publicView(this.#state, playerId) : null;
+  }
+
+  beginDealerDraw(options) {
+    const next = newDealerDraw(options);
+    this.#state = null;
+    this.#draw = next;
+    this.#save({ format: 2, draw: next });
+    return this.dealerDraw;
+  }
+
+  #requireDraw() {
+    if (!this.#draw) throw new Error('Primero debes iniciar el sorteo.');
+    if (this.#savedDraw === null) return;
+    let saved;
+    try { saved = this.#storage.getItem(SAVE_KEY); } catch { return; }
+    if (saved !== this.#savedDraw) throw new Error('La partida cambió en otra pestaña. Recarga para continuar.');
+  }
+
+  drawDealerCards(random) {
+    this.#requireDraw();
+    this.#draw = takeDealerPair(this.#draw, random);
+    this.#save({ format: 2, draw: this.#draw });
+    return this.dealerDraw;
+  }
+
+  finishDealerDraw(random) {
+    this.#requireDraw();
+    const { options, dealer } = this.dealerDraw;
+    if (dealer === null) throw new Error('Saca la carta mayor para decidir quién reparte.');
+    return this.dispatch({ type: 'NEW_GAME', options: { ...options, dealer, random } });
   }
 
   dispatch(command) {
@@ -9078,15 +9330,23 @@ class LocalSession {
     else if (command.type === 'NEXT_ROUND') next = advanceRound(this.#state);
     else throw new Error('Acción no reconocida.');
     assertInvariant(next);
+    this.#draw = null;
     this.#state = next;
+    this.#save({ format: 1, state: next });
+    return this.view(0);
+  }
+
+  #save(envelope) {
+    this.#savedDraw = null;
     try {
       if (!this.#storage) throw new Error('Sin almacenamiento');
-      this.#storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, savedAt: Date.now(), state: next }));
+      const saved = JSON.stringify({ ...envelope, savedAt: Date.now() });
+      this.#storage.setItem(SAVE_KEY, saved);
+      if (this.#draw) this.#savedDraw = saved;
       this.warning = '';
     } catch {
       this.warning = 'La partida continúa, pero no se pudo guardar. Mantén esta ventana abierta.';
     }
-    return this.view(0);
   }
 }
 
@@ -10109,14 +10369,15 @@ function shell(content) {
 function renderHome() {
   detachTableScroll(app);
   const saved = session.view(0);
-  const canResume = saved && saved.status !== 'finished';
+  const draw = session.dealerDraw;
+  const canResume = draw || (saved && saved.status !== 'finished');
   app.innerHTML = shell(`<section class="quick-home studio-home" aria-labelledby="setup-heading">
     <div class="home-cover">
       <h1 id="setup-heading">Cuarenta</h1>
       <div class="studio-illustration">${COVER_CARDS}</div>
     </div>
     <div class="home-actions${canResume ? ' has-saved' : ''}">
-      ${canResume ? `<button class="button resume-button" type="button" data-action="resume">${icon('play')} <span>Continuar partida</span><span class="resume-score">${saved.players[0].score} a ${saved.players[1].score}</span></button>` : ''}
+      ${canResume ? `<button class="button resume-button" type="button" data-action="resume">${icon('play')} <span>${draw ? 'Continuar sorteo' : 'Continuar partida'}</span><span class="resume-score">${draw ? icon('arrow') : `${saved.players[0].score} a ${saved.players[1].score}`}</span></button>` : ''}
       <button class="button primary start-button" type="button" data-action="quick-play"><span>Jugar contra ${esc(newGameOptions().names[1])}</span>${icon('arrow')}</button>
       ${privateAvailable ? `<button class="button local-entry private-entry" type="button" data-action="private-table">${icon('shield')}<span>${privateTable.credential ? 'Volver a mi mesa privada' : 'Mesa privada'}</span>${icon('arrow')}</button>` : ''}
       <button class="button learn-entry studio-row" type="button" data-action="tutorial">${icon('book')}<span>Aprender a jugar<small>Practica una mano con ayuda</small></span>${icon('arrow')}</button>
@@ -10680,13 +10941,54 @@ function afterMove(move, actor) {
   presentGameStatus(locked ? undefined : move, actor);
 }
 
-function startGame(options) {
-  stopPrivateTable();
-  cancelBot(); closeModal(false);
+function showDealerDraw(draw) {
+  const { cards, dealer, options } = draw;
+  const state = cards.length === 0 ? 'ready' : dealer === null ? 'tie' : 'winner';
+  const seats = cards.map((card, i) => `<div class="dealer-draw-seat" data-winner="${dealer === i}">
+    ${cardMarkup(card)}<span class="dealer-draw-name">${esc(options.names[i])}</span>
+  </div>`).join('');
+  const dealName = options.names[dealer];
+  const firstName = dealer === null ? '' : options.names[1 - dealer];
+  const result = state === 'tie' ? 'Empate. Saquen otra carta cada uno.' : state === 'winner'
+    ? `${dealName === 'Tú' ? 'Tú repartes' : `${dealName} reparte`}. ${firstName === 'Tú' ? 'Tú juegas primero' : `${firstName} juega primero`}.` : '';
+  showModal('dealer-draw', `<section class="dealer-draw" data-state="${state}">
+    <button type="button" class="icon-button dealer-draw-close" data-action="close-modal" aria-label="Volver al inicio">${icon('close')}</button>
+    <h2 class="dealer-draw-heading" id="modal-title">La carta mayor</h2>
+    <p class="dealer-draw-intro">Quien saque la carta más alta reparte primero.</p>
+    <div class="dealer-draw-felt">
+      ${state === 'ready' ? `<button type="button" class="dealer-draw-pile" data-action="draw-cards" aria-label="Sacar una carta para cada jugador">
+        <span class="playing-card card-back" aria-hidden="true">${cardBackSvg()}</span><span class="dealer-draw-pile-label">Toca el mazo</span>
+      </button>` : `<div class="dealer-draw-pair">${seats}</div>`}
+    </div>
+    ${state === 'ready' ? '' : `<p id="dealer-draw-result" class="dealer-draw-status">${esc(result)}</p>
+      <button type="button" class="dealer-draw-action button primary" data-action="${state === 'tie' ? 'draw-cards' : 'deal-after-draw'}" aria-describedby="dealer-draw-result">
+        ${state === 'tie' ? 'Desempatar' : 'Repartir cartas'} ${icon('arrow')}
+      </button>`}
+  </section>`);
+  modal.querySelector('.dealer-draw-pile, .dealer-draw-action').focus({ preventScroll: true });
+}
+
+function beginDealerDraw(options) {
   try {
-    session.dispatch({ type: 'NEW_GAME', options });
+    const draw = session.beginDealerDraw(options);
+    stopPrivateTable();
+    cancelBot();
+    closeModal(false);
+    screen = 'home';
     pendingPassMove = null;
-    screen = 'game'; viewer = 0; locked = options.mode === 'pass'; selectedId = null;
+    render();
+    app.querySelector('[data-action="resume"]').focus({ preventScroll: true });
+    showDealerDraw(draw);
+    if (!musicIsActive()) startMusic();
+    if (session.warning) toast(session.warning);
+  } catch (error) { toast(error.message); }
+}
+
+function finishDealerDraw() {
+  try {
+    const view = session.finishDealerDraw();
+    closeModal(false);
+    screen = 'game'; viewer = 0; locked = view.mode === 'pass'; selectedId = null; selectedMoveIndex = 0;
     render(); focusGame(); announce('Partida iniciada.');
     if (!musicIsActive()) startMusic();
     presentGameStatus();
@@ -10703,12 +11005,15 @@ function newGameOptions(gameMode = 'solo', gameDifficulty = difficulty, points =
 
 function requestNewGame(options) {
   const prior = session.view(0);
-  if (!prior || prior.status === 'finished') {
-    startGame(options);
+  const draw = session.dealerDraw;
+  if (!draw && (!prior || prior.status === 'finished')) {
+    beginDealerDraw(options);
     return;
   }
-  showModal('replace', `${modalHeader('¿Empezar otra partida?')}<p class="modal-intro">Si repartes ahora, la partida guardada de ${esc(prior.players[0].name)} y ${esc(prior.players[1].name)} se reemplazará.</p><button id="confirm-new" class="button primary full-width">Sí, repartir cartas ${icon('cards')}</button><button class="button text-button full-width" data-action="close-modal">Conservar la partida</button>`);
-  modal.querySelector('#confirm-new').addEventListener('click', () => startGame(options), { once: true });
+  const names = draw ? draw.options.names : prior.players.map(player => player.name);
+  const previous = draw ? 'el sorteo' : 'la partida';
+  showModal('replace', `${modalHeader('¿Empezar otra partida?')}<p class="modal-intro">Al empezar el sorteo se reemplazará ${previous} de ${esc(names[0])} y ${esc(names[1])}.</p><button id="confirm-new" class="button primary full-width">Sí, empezar el sorteo ${icon('cards')}</button><button class="button text-button full-width" data-action="close-modal">Conservar ${previous}</button>`);
+  modal.querySelector('#confirm-new').addEventListener('click', () => beginDealerDraw(options), { once: true });
   modal.querySelector('[data-action="close-modal"]').focus();
 }
 
@@ -10982,7 +11287,7 @@ function showSetupOptions(gameMode = 'solo') {
       </div>
       ${tableLayoutPicker()}
       ${local
-        ? `<button class="button primary full-width" data-action="start-local">Repartir cartas ${icon('arrow')}</button>`
+        ? `<button class="button primary full-width" data-action="start-local">Sortear quién reparte ${icon('arrow')}</button>`
         : `<button class="button primary full-width" data-action="close-modal">Listo ${icon('check')}</button>`}
       <button class="button text-button full-width" data-action="rules">Ver reglas</button>
     </div>`);
@@ -11679,6 +11984,15 @@ function handleAction(target) {
   else if (action === 'private-resume') void runPrivateSetup(() => privateTable.restore());
   else if (action === 'private-copy' || action === 'private-share') void copyPrivateInvitation(action === 'private-share');
   else if (action === 'start-local') requestNewGame(newGameOptions('pass'));
+  else if (action === 'draw-cards' && modalKind === 'dealer-draw') {
+    try {
+      const draw = session.drawDealerCards();
+      playSound('place');
+      showDealerDraw(draw);
+      if (session.warning) toast(session.warning);
+    } catch (error) { toast(error.message); }
+  }
+  else if (action === 'deal-after-draw' && modalKind === 'dealer-draw') finishDealerDraw();
   else if (action === 'combo') {
     comboPoints = Number(target.dataset.points);
     for (const button of modal.querySelectorAll('[data-action="combo"]')) {
@@ -11689,6 +12003,11 @@ function handleAction(target) {
   }
   else if (action === 'resume') {
     stopPrivateTable();
+    if (session.dealerDraw) {
+      showDealerDraw(session.dealerDraw);
+      if (!musicIsActive()) startMusic();
+      return;
+    }
     screen = 'game';
     viewer = 0;
     locked = session.view(0).mode === 'pass';
@@ -11820,7 +12139,7 @@ function handleAction(target) {
   else if (action === 'rematch') {
     if (privateGame) { void sendPrivateMove(target, 'rematch'); return; }
     const v = getView();
-    startGame({ mode: v.mode, names: v.players.map(p => p.name), comboPoints: v.rules.comboPoints, difficulty: v.difficulty || 'medium' });
+    beginDealerDraw({ mode: v.mode, names: v.players.map(p => p.name), comboPoints: v.rules.comboPoints, difficulty: v.difficulty || 'medium' });
   }
 }
 

@@ -19,6 +19,119 @@ function start(storage) {
   return session;
 }
 
+// Supply indices in the same shrinking pack that is sampled without replacement.
+function drawPair(session, first, second, used = []) {
+  const remaining = createDeck().map(card => card.id).filter(id => !used.includes(id));
+  const draws = [first, second].map(id => {
+    const index = remaining.indexOf(id);
+    assert.notEqual(index, -1);
+    const sample = (index + .5) / remaining.length;
+    remaining.splice(index, 1);
+    return sample;
+  });
+  return session.drawDealerCards(() => draws.shift());
+}
+
+test('dealer draw restores all match settings, retains ties, and deals all forty fresh cards', () => {
+  const modes = [['pass', 'medium'], ...['easy', 'medium', 'hard', 'expert'].map(level => ['solo', level])];
+  for (const [mode, difficulty] of modes) {
+    const storage = memoryStorage();
+    let session = new LocalSession(storage);
+    const options = { mode, names: ['Joel', 'Julio'], comboPoints: 4, difficulty };
+    const initial = session.beginDealerDraw(options);
+    assert.deepEqual(initial, { options, cards: [], dealer: null });
+    assert.deepEqual(new LocalSession(storage).dealerDraw, initial);
+    assert.equal(session.view(), null);
+    assert.throws(() => session.finishDealerDraw(), /carta mayor/);
+    const tiedIds = ['spades-K', 'hearts-K'];
+    const tie = drawPair(session, ...tiedIds);
+    assert.deepEqual(tie.cards.map(c => c.id), tiedIds);
+    assert.equal(tie.dealer, null);
+    session = new LocalSession(storage);
+    assert.deepEqual(session.dealerDraw, tie);
+    assert.throws(() => session.finishDealerDraw(), /carta mayor/);
+    const winner = drawPair(session, 'hearts-A', 'spades-2', tiedIds);
+    assert.equal(winner.dealer, 1);
+    winner.options.names[1] = 'Otro';
+    winner.cards[0].rank = 'K';
+    session = new LocalSession(storage);
+    assert.deepEqual(session.dealerDraw.options, options);
+    assert.equal(session.dealerDraw.cards[0].rank, 'A');
+    assert.throws(() => session.drawDealerCards(), /ya tiene un repartidor/);
+    assert.throws(() => session.finishDealerDraw(() => NaN), /azar/);
+    assert.equal(session.dealerDraw.dealer, 1);
+    const game = session.finishDealerDraw(() => .99);
+    assert.equal(game.dealer, 1);
+    assert.equal(game.turn, 0);
+    assert.equal(game.mode, mode);
+    assert.equal(game.difficulty, difficulty);
+    assert.equal(game.rules.comboPoints, 4);
+    assert.deepEqual(game.players.map(p => p.name), options.names);
+    assert.equal(session.dealerDraw, null);
+    assert.throws(() => session.finishDealerDraw(), /iniciar el sorteo/);
+    const { format, state } = JSON.parse(storage.getItem(SAVE));
+    assert.equal(format, 1);
+    assert.equal(state.players[0].hand.length, 5);
+    assert.equal(state.players[1].hand.length, 5);
+    assert.equal(state.deck.length, 30);
+    assert.deepEqual(new Set([...state.deck,...state.players.flatMap(p => p.hand)].map(c => c.id)), new Set(createDeck().map(c => c.id)));
+    assert.deepEqual(new LocalSession(storage).view(), game);
+  }
+});
+
+test('twenty consecutive dealer ties exhaust the drawing pack and a new pair can still win', () => {
+  const storage = memoryStorage();
+  const session = new LocalSession(storage);
+  session.beginDealerDraw();
+  const used = [];
+  for (const rank of ['A', '2', '3', '4', '5', '6', '7', 'J', 'Q', 'K']) {
+    for (const suits of [['hearts', 'diamonds'], ['clubs', 'spades']]) {
+      const ids = suits.map(suit => suit + '-' + rank);
+      assert.equal(drawPair(session, ...ids, used).dealer, null);
+      used.push(...ids);
+    }
+  }
+  const restored = new LocalSession(storage);
+  const win = drawPair(restored, 'hearts-J', 'spades-7');
+  assert.equal(win.dealer, 0);
+  const game = restored.finishDealerDraw(() => .99);
+  assert.equal(game.dealer, 0);
+  assert.equal(game.turn, 1);
+});
+
+test('invalid draws and stale retries do not overwrite the last valid dealer or game', () => {
+  const storage = memoryStorage();
+  const session = start(storage);
+  const original = session.view();
+  assert.throws(() => session.beginDealerDraw({ mode: 'other' }), /Modalidad/);
+  assert.deepEqual(session.view(), original);
+  session.beginDealerDraw();
+  const otherTab = new LocalSession(storage);
+  drawPair(session, 'hearts-Q', 'hearts-J');
+  const unchanged = storage.getItem(SAVE);
+  assert.throws(() => otherTab.drawDealerCards(), /otra pestaña/);
+  assert.equal(storage.getItem(SAVE), unchanged);
+  const staleResult = new LocalSession(storage);
+  session.finishDealerDraw(() => .99);
+  assert.throws(() => staleResult.finishDealerDraw(), /otra pestaña/);
+  assert.deepEqual(new LocalSession(storage).view(), session.view());
+  for (const drawn of [['hearts-Q'], ['spades-1','hearts-A'], ['hearts-Q','hearts-Q'],
+    ['hearts-Q','hearts-J','spades-2','hearts-2']]) {
+    const saved = JSON.parse(unchanged);
+    saved.draw.drawn = drawn;
+    storage.setItem(SAVE, JSON.stringify(saved));
+    const bad = new LocalSession(storage);
+    assert.equal(bad.dealerDraw, null);
+    assert.match(bad.warning, /no se pudo recuperar/);
+  }
+  const unavailable = { getItem() { return null; }, setItem() { throw Error('quota'); } };
+  const memory = new LocalSession(unavailable);
+  memory.beginDealerDraw();
+  drawPair(memory, 'hearts-K', 'hearts-A');
+  assert.equal(memory.finishDealerDraw(() => .99).dealer, 0);
+  assert.match(memory.warning, /no se pudo guardar/);
+});
+
 test('a saved session restores every accepted move, a complete cycle and the next deal', () => {
   const storage = memoryStorage();
   let session = start(storage);

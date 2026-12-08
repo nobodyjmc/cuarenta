@@ -1,8 +1,10 @@
-# Cuarenta · Versión 0.24.1
+# Cuarenta · Versión 0.25.0
 
 Juego ecuatoriano de cartas para jugar contra Don Julio o con otra persona en el mismo dispositivo. Puedes escoger una de seis mesas ilustradas y practicar con una mano guiada. [Jugar en el navegador](https://nobodyjmc.github.io/cuarenta/).
 
 ## Versión para probar en línea
+
+**La carta mayor** abre cada partida nueva y revancha en los cuatro niveles de Don Julio y en Dos jugadores. Al tocar el mazo, cada jugador recibe una carta. La más alta decide quién reparte y el rival abre la partida. El orden va de A, 2, 3, 4, 5, 6 y 7 a J, Q y K. Si ambos sacan el mismo valor, vuelven a sacar. Después se barajan las 40 cartas para jugar. Si cierras el juego durante el sorteo, **Continuar sorteo** recupera las cartas que ya salieron.
 
 Desde seis cartas, la mesa organiza los naipes en filas y resalta el valor y el palo. Si las filas ocupan más espacio del disponible, puedes recorrerlas dentro del paño. Tu mano y el botón de jugar siguen a la vista.
 
@@ -129,6 +131,7 @@ El resto de reglas permanece: cartón limitado a 30, 2 al siguiente repartidor e
 | `dist/js/engine.js` | Estado serializable, reglas, turnos, revisión de comandos y vista filtrada por jugador. No depende del DOM. |
 | `dist/js/bot.js` | Selección de jugadas usando únicamente información visible para ese jugador. |
 | `dist/js/session.js` | Sesión en un dispositivo, validación del guardado y persistencia local. |
+| `dist/js/dealer-draw.js` | Cartas altas antes de cada partida y desempate, separado del mazo de juego. |
 | `dist/js/cards.js` | Baraja vectorial, reversos y etiquetas de accesibilidad. |
 | `dist/js/app.js` | Pantallas, interacción, tutorial y flujo de la partida. |
 | `dist/js/practice.js` | Repartos y sugerencias de la partida guiada. |

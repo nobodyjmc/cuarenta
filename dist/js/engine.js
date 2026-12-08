@@ -13,7 +13,7 @@ export function createDeck() {
   return SUITS.flatMap((suit) => RANKS.map((rank) => ({ id: `${suit}-${rank}`, rank, suit })));
 }
 
-function randomInt(max, random) {
+export function randomInt(max, random) {
   if (random !== undefined) {
     if (typeof random !== 'function') fail('La fuente de azar debe ser una función.');
     const value = random();
@@ -104,11 +104,17 @@ function dealHands(state, random) {
   }
 }
 
-export function createGame({ mode = 'solo', names = ['Tú', mode === 'solo' ? DEFAULT_BOT_NAME : 'Jugador 2'], comboPoints = 2, difficulty = 'medium', random, dealer } = {}) {
+export function localGameOptions({ mode = 'solo', names = ['Tú', mode === 'solo' ? DEFAULT_BOT_NAME : 'Jugador 2'], comboPoints = 2, difficulty = 'medium' } = {}) {
   if (!['solo', 'pass'].includes(mode)) fail('Modalidad desconocida.');
   if (!DIFFICULTIES.includes(difficulty)) fail('Dificultad desconocida.');
   if (![2, 4].includes(comboPoints)) fail('Caída y limpia debe valer 2 o 4 puntos.');
   if (!Array.isArray(names) || names.length !== 2 || names.some((name) => typeof name !== 'string' || !name.trim())) fail('Se necesitan dos nombres.');
+  return { mode, names: names.map(name => name.trim().slice(0, 20)), comboPoints, difficulty };
+}
+
+export function createGame(options = {}) {
+  const { mode, names, comboPoints, difficulty } = localGameOptions(options);
+  const { random, dealer } = options;
   if (dealer !== undefined && ![0, 1].includes(dealer)) fail('Repartidor inválido.');
   const selectedDealer = dealer ?? randomInt(2, random);
   const state = {
@@ -117,7 +123,7 @@ export function createGame({ mode = 'solo', names = ['Tú', mode === 'solo' ? DE
     revision: 0,
     rules: { id: `cuarenta-local-v2-combo-${comboPoints}`, comboPoints },
     mode, difficulty, rondas: [null, null],
-    players: names.map((name, id) => ({ id, name: name.trim().slice(0, 20), hand: [], score: 0, captured: [] })),
+    players: names.map((name, id) => ({ id, name, hand: [], score: 0, captured: [] })),
     deck: shuffle(createDeck(), random), table: [], discarded: [],
     dealer: selectedDealer, turn: 1 - selectedDealer, round: 1, deal: 1,
     status: 'playing', winner: null, lastPlay: null,

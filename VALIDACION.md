@@ -1,5 +1,13 @@
 # Validación de la entrega local
 
+## Sorteo de carta mayor · versión 0.25.0 · 8 de diciembre de 2026
+
+- Al iniciar una partida de Don Julio, seleccionar **Dos jugadores** o pedir revancha, ambos jugadores sacan una carta del mazo. La carta más alta asigna el próximo reparto y el otro jugador abre la partida. Los empates se resuelven sacando otro par.
+- El paquete de sorteo permanece guardado entre recargas. **Continuar sorteo** recupera el resultado pendiente, y al confirmar se crea un mazo de juego de 40 cartas independiente.
+- Chrome verificó los cuatro niveles de Don Julio y Dos jugadores. Se probaron ambos ganadores, desempates, reanudación antes y después de empates y antes de repartir, partida anterior guardada, revancha y acceso al aprendizaje.
+- La revisión de interfaz cubrió 320 × 568, 390 × 844, 568 × 320 y 1280 × 840, con modalidad vertical y giro horizontal opcional.
+- La suite automatizada final pasó **96 de 96 pruebas**. Chrome se ejecutó con tamaños de pantalla simulados, no en teléfonos físicos.
+
 ## Preparación para pruebas públicas en GitHub Pages · versión 0.5.1 · 2 de noviembre de 2026
 
 - La compilación de Pages genera `site/index.html` e `index.html` autocontenidos, con los cinco módulos integrados y sin solicitudes a recursos externos. Tamaño observado: **149 968 bytes**.

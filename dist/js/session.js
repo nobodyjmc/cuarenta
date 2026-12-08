@@ -1,4 +1,5 @@
 import { createGame, applyMove, advanceRound, publicView, assertInvariant } from './engine.js';
+import { newDealerDraw, restoreDealerDraw, dealerDrawView, takeDealerPair } from './dealer-draw.js';
 import { TABLE_CITIES } from './table-art.js';
 
 const SAVE_KEY = 'cuarenta.local.game.v1';
@@ -69,6 +70,8 @@ function validateSavedState(state) {
 
 export class LocalSession {
   #state = null;
+  #draw = null;
+  #savedDraw = null;
   #storage;
   warning = '';
 
@@ -79,9 +82,14 @@ export class LocalSession {
       const saved = this.#storage?.getItem(SAVE_KEY);
       if (saved) {
         const envelope = JSON.parse(saved);
-        if (envelope.format !== 1 || !envelope.state || !['solo', 'pass'].includes(envelope.state.mode)) throw new Error('Formato no compatible');
-        validateSavedState(envelope.state);
-        this.#state = envelope.state;
+        if (envelope.format === 2) {
+          this.#draw = restoreDealerDraw(envelope.draw);
+          this.#savedDraw = saved;
+        } else {
+          if (envelope.format !== 1 || !['solo', 'pass'].includes(envelope.state?.mode)) throw new Error('Formato no compatible');
+          validateSavedState(envelope.state);
+          this.#state = envelope.state;
+        }
       }
     } catch {
       this.warning = 'La partida guardada no se pudo recuperar. Puedes iniciar una nueva.';
@@ -90,9 +98,40 @@ export class LocalSession {
 
   get hasGame() { return this.#state !== null; }
   get revision() { return this.#state?.revision ?? -1; }
+  get dealerDraw() { return dealerDrawView(this.#draw); }
 
   view(playerId = 0) {
     return this.#state ? publicView(this.#state, playerId) : null;
+  }
+
+  beginDealerDraw(options) {
+    const next = newDealerDraw(options);
+    this.#state = null;
+    this.#draw = next;
+    this.#save({ format: 2, draw: next });
+    return this.dealerDraw;
+  }
+
+  #requireDraw() {
+    if (!this.#draw) throw new Error('Primero debes iniciar el sorteo.');
+    if (this.#savedDraw === null) return;
+    let saved;
+    try { saved = this.#storage.getItem(SAVE_KEY); } catch { return; }
+    if (saved !== this.#savedDraw) throw new Error('La partida cambió en otra pestaña. Recarga para continuar.');
+  }
+
+  drawDealerCards(random) {
+    this.#requireDraw();
+    this.#draw = takeDealerPair(this.#draw, random);
+    this.#save({ format: 2, draw: this.#draw });
+    return this.dealerDraw;
+  }
+
+  finishDealerDraw(random) {
+    this.#requireDraw();
+    const { options, dealer } = this.dealerDraw;
+    if (dealer === null) throw new Error('Saca la carta mayor para decidir quién reparte.');
+    return this.dispatch({ type: 'NEW_GAME', options: { ...options, dealer, random } });
   }
 
   dispatch(command) {
@@ -103,15 +142,23 @@ export class LocalSession {
     else if (command.type === 'NEXT_ROUND') next = advanceRound(this.#state);
     else throw new Error('Acción no reconocida.');
     assertInvariant(next);
+    this.#draw = null;
     this.#state = next;
+    this.#save({ format: 1, state: next });
+    return this.view(0);
+  }
+
+  #save(envelope) {
+    this.#savedDraw = null;
     try {
       if (!this.#storage) throw new Error('Sin almacenamiento');
-      this.#storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, savedAt: Date.now(), state: next }));
+      const saved = JSON.stringify({ ...envelope, savedAt: Date.now() });
+      this.#storage.setItem(SAVE_KEY, saved);
+      if (this.#draw) this.#savedDraw = saved;
       this.warning = '';
     } catch {
       this.warning = 'La partida continúa, pero no se pudo guardar. Mantén esta ventana abierta.';
     }
-    return this.view(0);
   }
 }
 

@@ -161,14 +161,15 @@ function shell(content) {
 function renderHome() {
   detachTableScroll(app);
   const saved = session.view(0);
-  const canResume = saved && saved.status !== 'finished';
+  const draw = session.dealerDraw;
+  const canResume = draw || (saved && saved.status !== 'finished');
   app.innerHTML = shell(`<section class="quick-home studio-home" aria-labelledby="setup-heading">
     <div class="home-cover">
       <h1 id="setup-heading">Cuarenta</h1>
       <div class="studio-illustration">${COVER_CARDS}</div>
     </div>
     <div class="home-actions${canResume ? ' has-saved' : ''}">
-      ${canResume ? `<button class="button resume-button" type="button" data-action="resume">${icon('play')} <span>Continuar partida</span><span class="resume-score">${saved.players[0].score} a ${saved.players[1].score}</span></button>` : ''}
+      ${canResume ? `<button class="button resume-button" type="button" data-action="resume">${icon('play')} <span>${draw ? 'Continuar sorteo' : 'Continuar partida'}</span><span class="resume-score">${draw ? icon('arrow') : `${saved.players[0].score} a ${saved.players[1].score}`}</span></button>` : ''}
       <button class="button primary start-button" type="button" data-action="quick-play"><span>Jugar contra ${esc(newGameOptions().names[1])}</span>${icon('arrow')}</button>
       ${privateAvailable ? `<button class="button local-entry private-entry" type="button" data-action="private-table">${icon('shield')}<span>${privateTable.credential ? 'Volver a mi mesa privada' : 'Mesa privada'}</span>${icon('arrow')}</button>` : ''}
       <button class="button learn-entry studio-row" type="button" data-action="tutorial">${icon('book')}<span>Aprender a jugar<small>Practica una mano con ayuda</small></span>${icon('arrow')}</button>
@@ -732,13 +733,54 @@ function afterMove(move, actor) {
   presentGameStatus(locked ? undefined : move, actor);
 }
 
-function startGame(options) {
-  stopPrivateTable();
-  cancelBot(); closeModal(false);
+function showDealerDraw(draw) {
+  const { cards, dealer, options } = draw;
+  const state = cards.length === 0 ? 'ready' : dealer === null ? 'tie' : 'winner';
+  const seats = cards.map((card, i) => `<div class="dealer-draw-seat" data-winner="${dealer === i}">
+    ${cardMarkup(card)}<span class="dealer-draw-name">${esc(options.names[i])}</span>
+  </div>`).join('');
+  const dealName = options.names[dealer];
+  const firstName = dealer === null ? '' : options.names[1 - dealer];
+  const result = state === 'tie' ? 'Empate. Saquen otra carta cada uno.' : state === 'winner'
+    ? `${dealName === 'Tú' ? 'Tú repartes' : `${dealName} reparte`}. ${firstName === 'Tú' ? 'Tú juegas primero' : `${firstName} juega primero`}.` : '';
+  showModal('dealer-draw', `<section class="dealer-draw" data-state="${state}">
+    <button type="button" class="icon-button dealer-draw-close" data-action="close-modal" aria-label="Volver al inicio">${icon('close')}</button>
+    <h2 class="dealer-draw-heading" id="modal-title">La carta mayor</h2>
+    <p class="dealer-draw-intro">Quien saque la carta más alta reparte primero.</p>
+    <div class="dealer-draw-felt">
+      ${state === 'ready' ? `<button type="button" class="dealer-draw-pile" data-action="draw-cards" aria-label="Sacar una carta para cada jugador">
+        <span class="playing-card card-back" aria-hidden="true">${cardBackSvg()}</span><span class="dealer-draw-pile-label">Toca el mazo</span>
+      </button>` : `<div class="dealer-draw-pair">${seats}</div>`}
+    </div>
+    ${state === 'ready' ? '' : `<p id="dealer-draw-result" class="dealer-draw-status">${esc(result)}</p>
+      <button type="button" class="dealer-draw-action button primary" data-action="${state === 'tie' ? 'draw-cards' : 'deal-after-draw'}" aria-describedby="dealer-draw-result">
+        ${state === 'tie' ? 'Desempatar' : 'Repartir cartas'} ${icon('arrow')}
+      </button>`}
+  </section>`);
+  modal.querySelector('.dealer-draw-pile, .dealer-draw-action').focus({ preventScroll: true });
+}
+
+function beginDealerDraw(options) {
   try {
-    session.dispatch({ type: 'NEW_GAME', options });
+    const draw = session.beginDealerDraw(options);
+    stopPrivateTable();
+    cancelBot();
+    closeModal(false);
+    screen = 'home';
     pendingPassMove = null;
-    screen = 'game'; viewer = 0; locked = options.mode === 'pass'; selectedId = null;
+    render();
+    app.querySelector('[data-action="resume"]').focus({ preventScroll: true });
+    showDealerDraw(draw);
+    if (!musicIsActive()) startMusic();
+    if (session.warning) toast(session.warning);
+  } catch (error) { toast(error.message); }
+}
+
+function finishDealerDraw() {
+  try {
+    const view = session.finishDealerDraw();
+    closeModal(false);
+    screen = 'game'; viewer = 0; locked = view.mode === 'pass'; selectedId = null; selectedMoveIndex = 0;
     render(); focusGame(); announce('Partida iniciada.');
     if (!musicIsActive()) startMusic();
     presentGameStatus();
@@ -755,12 +797,15 @@ function newGameOptions(gameMode = 'solo', gameDifficulty = difficulty, points =
 
 function requestNewGame(options) {
   const prior = session.view(0);
-  if (!prior || prior.status === 'finished') {
-    startGame(options);
+  const draw = session.dealerDraw;
+  if (!draw && (!prior || prior.status === 'finished')) {
+    beginDealerDraw(options);
     return;
   }
-  showModal('replace', `${modalHeader('¿Empezar otra partida?')}<p class="modal-intro">Si repartes ahora, la partida guardada de ${esc(prior.players[0].name)} y ${esc(prior.players[1].name)} se reemplazará.</p><button id="confirm-new" class="button primary full-width">Sí, repartir cartas ${icon('cards')}</button><button class="button text-button full-width" data-action="close-modal">Conservar la partida</button>`);
-  modal.querySelector('#confirm-new').addEventListener('click', () => startGame(options), { once: true });
+  const names = draw ? draw.options.names : prior.players.map(player => player.name);
+  const previous = draw ? 'el sorteo' : 'la partida';
+  showModal('replace', `${modalHeader('¿Empezar otra partida?')}<p class="modal-intro">Al empezar el sorteo se reemplazará ${previous} de ${esc(names[0])} y ${esc(names[1])}.</p><button id="confirm-new" class="button primary full-width">Sí, empezar el sorteo ${icon('cards')}</button><button class="button text-button full-width" data-action="close-modal">Conservar ${previous}</button>`);
+  modal.querySelector('#confirm-new').addEventListener('click', () => beginDealerDraw(options), { once: true });
   modal.querySelector('[data-action="close-modal"]').focus();
 }
 
@@ -1034,7 +1079,7 @@ function showSetupOptions(gameMode = 'solo') {
       </div>
       ${tableLayoutPicker()}
       ${local
-        ? `<button class="button primary full-width" data-action="start-local">Repartir cartas ${icon('arrow')}</button>`
+        ? `<button class="button primary full-width" data-action="start-local">Sortear quién reparte ${icon('arrow')}</button>`
         : `<button class="button primary full-width" data-action="close-modal">Listo ${icon('check')}</button>`}
       <button class="button text-button full-width" data-action="rules">Ver reglas</button>
     </div>`);
@@ -1731,6 +1776,15 @@ function handleAction(target) {
   else if (action === 'private-resume') void runPrivateSetup(() => privateTable.restore());
   else if (action === 'private-copy' || action === 'private-share') void copyPrivateInvitation(action === 'private-share');
   else if (action === 'start-local') requestNewGame(newGameOptions('pass'));
+  else if (action === 'draw-cards' && modalKind === 'dealer-draw') {
+    try {
+      const draw = session.drawDealerCards();
+      playSound('place');
+      showDealerDraw(draw);
+      if (session.warning) toast(session.warning);
+    } catch (error) { toast(error.message); }
+  }
+  else if (action === 'deal-after-draw' && modalKind === 'dealer-draw') finishDealerDraw();
   else if (action === 'combo') {
     comboPoints = Number(target.dataset.points);
     for (const button of modal.querySelectorAll('[data-action="combo"]')) {
@@ -1741,6 +1795,11 @@ function handleAction(target) {
   }
   else if (action === 'resume') {
     stopPrivateTable();
+    if (session.dealerDraw) {
+      showDealerDraw(session.dealerDraw);
+      if (!musicIsActive()) startMusic();
+      return;
+    }
     screen = 'game';
     viewer = 0;
     locked = session.view(0).mode === 'pass';
@@ -1872,7 +1931,7 @@ function handleAction(target) {
   else if (action === 'rematch') {
     if (privateGame) { void sendPrivateMove(target, 'rematch'); return; }
     const v = getView();
-    startGame({ mode: v.mode, names: v.players.map(p => p.name), comboPoints: v.rules.comboPoints, difficulty: v.difficulty || 'medium' });
+    beginDealerDraw({ mode: v.mode, names: v.players.map(p => p.name), comboPoints: v.rules.comboPoints, difficulty: v.difficulty || 'medium' });
   }
 }
 
