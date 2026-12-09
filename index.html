@@ -6642,9 +6642,9 @@ svg.aside-panel-icon {
 
 /* Cartón: the counters and the faces stay on the same two spots as the piles grow. */
 .carton-count {
-  --carton-card-width: var(--carton-compact-card, clamp(58px, min(19vw, 17dvh), 102px));
+  --carton-card-width: var(--carton-compact-card, clamp(78px, min(25vw, 20dvh), 112px));
   display: grid;
-  grid-template: var(--carton-grid, "stage" auto "status" auto "receipt" auto "actions" auto / minmax(0, 1fr));
+  grid-template: var(--carton-grid, "stage" auto "status" auto "actions" auto / minmax(0, 1fr));
   align-items: center;
   column-gap: 12px;
   margin-block: 12px;
@@ -6725,9 +6725,19 @@ svg.aside-panel-icon {
   display: grid;
   place-items: center;
   border-radius: inherit;
-  transform-origin: 50% 86%;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
 }
 .carton-under { pointer-events: none; }
+.carton-card-back, .carton-card-front {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  backface-visibility: hidden;
+}
+.carton-card-back { transform: rotateY(180deg); }
 .carton-face svg, .carton-under svg {
   display: block;
   width: 100%;
@@ -6761,27 +6771,6 @@ svg.aside-panel-icon {
   color: #302416;
 }
 .carton-player[data-finished="true"] .carton-stack { outline-color: #ebd0a35e; }
-.carton-award {
-  max-width: 100%;
-  margin: 0;
-  color: #ffe7b0;
-  font: 650 13px/1.3 var(--sans);
-  overflow-wrap: anywhere;
-  text-shadow: 0 1px 2px #120e0b;
-}
-.carton-receipt {
-  grid-area: receipt;
-  margin: 8px 0;
-  padding: 9px 11px;
-  border-inline-start: 2px solid #d9b478;
-  background: #251f17;
-  color: var(--paper, #f5e8c9);
-  font: 500 13px/1.4 var(--sans);
-  overflow-wrap: anywhere;
-}
-.carton-receipt p { margin: 0; }
-.carton-receipt p + p { margin-top: 3px; }
-.carton-receipt:empty { display: none; }
 .carton-status {
   grid-area: status;
   margin: 8px 0;
@@ -6812,20 +6801,14 @@ svg.aside-panel-icon {
 .carton-count [hidden], .carton-actions [hidden] { display: none; }
 
 @keyframes carton-deal {
-  0% { transform: perspective(500px) translate(var(--card-travel-x), -18%) rotate(var(--card-tilt)) rotateX(30deg) scale(.92); opacity: .58; }
-  72% { transform: perspective(500px) translate(0, 1.5%) rotate(0deg) rotateX(0deg) scale(1.015); opacity: 1; }
-  100% { transform: none; }
-}
-@keyframes carton-reveal {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  0% { transform: perspective(650px) translate(var(--card-travel-x), -20%) rotate(var(--card-tilt)) rotateX(14deg) rotateY(180deg) scale(.88); opacity: .15; }
+  48% { transform: perspective(650px) translate(0, 1%) rotate(2deg) rotateX(4deg) rotateY(88deg) scale(.96); opacity: .9; }
+  76% { transform: perspective(650px) translate(0, 0) rotate(0deg) rotateX(0deg) rotateY(-5deg) scale(1.035); opacity: 1; }
+  100% { transform: perspective(650px) translate(0, 0) rotate(0deg) rotateX(0deg) rotateY(0deg) scale(1); opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not(.reduce-motion) .carton-face.carton-dealt {
-    animation: carton-deal 190ms cubic-bezier(.2,.78,.32,1) both;
-  }
-  :root:not(.reduce-motion) .carton-count[data-complete="true"] :is(.carton-receipt, .carton-award) {
-    animation: carton-reveal 230ms ease-out both;
+    animation: carton-deal 390ms cubic-bezier(.2,.78,.32,1) both;
   }
 }
 
@@ -6839,8 +6822,8 @@ svg.aside-panel-icon {
 }
 @media (max-height: 450px) and (orientation: landscape) {
   #modal[open][data-kind="round"] {
-    --carton-grid: "stage status" auto "stage receipt" auto "stage actions" auto / minmax(0, 1.2fr) minmax(0, 1fr);
-    --carton-compact-card: clamp(38px, 14dvh, 56px);
+    --carton-grid: "stage status" auto "stage actions" auto / minmax(0, 1.2fr) minmax(0, 1fr);
+    --carton-compact-card: clamp(52px, 18dvh, 70px);
     --carton-close-position: absolute;
     width: min(680px, calc(100% - 20px));
     max-width: none;
@@ -6848,8 +6831,8 @@ svg.aside-panel-icon {
   }
 }
 .is-rotated-view #modal[open][data-kind="round"] {
-  --carton-grid: "stage status" auto "stage receipt" auto "stage actions" auto / minmax(0, 1.2fr) minmax(0, 1fr);
-  --carton-compact-card: clamp(38px, calc(var(--rotated-height) * .14), 56px);
+  --carton-grid: "stage status" auto "stage actions" auto / minmax(0, 1.2fr) minmax(0, 1fr);
+  --carton-compact-card: clamp(52px, calc(var(--rotated-height) * .18), 70px);
   --carton-close-position: absolute;
   width: min(680px, calc(var(--rotated-width) - 20px));
   max-height: calc(var(--rotated-height) - 14px);
@@ -8114,7 +8097,41 @@ function svgRoot(label, contents) {
 }
 
 function corner(rank, suit) {
-  return `<g class="card-corner" fill="${suit.color}"><text x="11.5" y="19.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="700">${escapeXml(rank)}</text>${pip(suit, 11.5, 28, 8.5)}</g>`;
+  return `<g class="card-corner" fill="${suit.color}"><text x="12" y="20.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18.5" font-weight="700">${escapeXml(rank)}</text>${pip(suit, 12, 30, 9.5)}</g>`;
+}
+
+function cardTrim(suit) {
+  const palette = ['#b83430', '#173f60', '#d1a23f'];
+  let rosettes = '';
+  for (let y = 45, index = 0; y <= 99; y += 9, index++) {
+    const color = palette[index % palette.length];
+    rosettes += '<path d="m8 ' + y + ' 2.2 2.2-2.2 2.2-2.2-2.2Zm84 0 2.2 2.2-2.2 2.2-2.2-2.2Z" fill="' + color + '" stroke="#172b39" stroke-width=".45"/>';
+  }
+  return '<g class="card-trim" fill="none" stroke-linejoin="round">' +
+    '<rect x="4.8" y="4.8" width="90.4" height="134.4" rx="4" stroke="#172b39" stroke-width=".9"/>' +
+    '<rect x="6.8" y="6.8" width="86.4" height="130.4" rx="3" stroke="#b83430" stroke-width=".42"/>' +
+    '<path d="M8 41v62m84-62v62" stroke="#173f60" stroke-width=".75"/>' +
+    rosettes +
+    '<path d="m8 10 2.2 2.2L8 14.4l-2.2-2.2Zm84 0 2.2 2.2L92 14.4l-2.2-2.2ZM8 129.6l2.2 2.2L8 134l-2.2-2.2Zm84 0 2.2 2.2L92 134l-2.2-2.2Z" fill="' + suit.color + '" stroke="#d1a23f" stroke-width=".65"/>' +
+    '</g>';
+}
+
+function courtFrame(rank, suit) {
+  const accent = { J: '#b83430', Q: '#185982', K: '#c69632' }[rank];
+  let jewels = '';
+  for (let y = 27; y <= 117; y += 12) {
+    const color = ((y - 27) / 12) % 3 === 0 ? accent : ((y - 27) / 12) % 3 === 1 ? '#d5aa4a' : '#f4e4c2';
+    jewels += '<path d="m20 ' + y + ' 2.6 3-2.6 3-2.6-3Zm60 0 2.6 3-2.6 3-2.6-3Z" fill="' + color + '" stroke="#172b39" stroke-width=".45"/>';
+  }
+  return '<g class="court-frame">' +
+    '<rect x="15.5" y="15.5" width="69" height="113" rx="2" fill="#f5e8cd" stroke="#14293a" stroke-width="2"/>' +
+    '<rect x="18.2" y="18.2" width="63.6" height="107.6" fill="#fff4dc" stroke="#b83630" stroke-width="1.15"/>' +
+    '<rect x="19" y="21" width="3.1" height="102" fill="#173b5b"/><rect x="77.9" y="21" width="3.1" height="102" fill="#173b5b"/>' +
+    '<rect x="23" y="18.9" width="54" height="2.4" fill="#d1a23f"/><rect x="23" y="122.7" width="54" height="2.4" fill="#d1a23f"/>' +
+    '<path d="M24 19.8h52m-52 104.4h52" stroke="#173b5b" stroke-width=".75"/>' +
+    jewels +
+    '<path d="m24 24 2.2-2.2 2.2 2.2-2.2 2.2Zm52 0 2.2-2.2 2.2 2.2-2.2 2.2Zm-52 96 2.2-2.2 2.2 2.2-2.2 2.2Zm52 0 2.2-2.2 2.2 2.2-2.2 2.2Z" fill="' + suit.color + '" stroke="#f0d082" stroke-width=".6"/>' +
+    '</g>';
 }
 
 function court(rank, suit) {
@@ -8126,7 +8143,10 @@ function court(rank, suit) {
   const hair = rank === 'Q'
     ? '<path d="M43 38c-8 4-8 16-6 23l7-6 1-17Zm14-1c6 6 7 13 3 23l-5-5Z"/>'
     : '<path d="M43 38c-5 6-4 12 0 16l3-5-1-11Z"/>';
-  const beard = rank === 'K' ? `<path d="M47 48q5 5 11 1l-3 12-9-7Z" fill="${suit.color}"/><path d="m49 51 1 6m3-5-1 7" stroke="${COLORS.gold}" stroke-width=".5"/>` : '';
+  const beard = (rank === 'K' ? `<path d="M47 48q5 5 11 1l-3 12-9-7Z" fill="${suit.color}"/><path d="m49 51 1 6m3-5-1 7" stroke="${COLORS.gold}" stroke-width=".5"/>` : '') +
+    '<path d="m31 62 13-6 5 12H31Zm23-6 14 6v6H52Z" fill="#b83430" stroke="#172b39" stroke-width=".6"/>' +
+    '<path d="m34 62 3 6m2-8 4 9m12-11 4 11m2-8 4 8" fill="none" stroke="#f4dfaa" stroke-width=".8"/>' +
+    '<path d="m39 62 2 2-2 2-2-2Zm18-2 2 2-2 2-2-2Zm7 3 2 2-2 2-2-2Z" fill="#d5a744"/>';
   const half = `<g stroke="${suit.color}" stroke-width=".7" stroke-linejoin="round"><path d="M29 69v-8l16-7h11l15 7v8Z" fill="${suit.color}"/><path d="m30 63 14-7 6 12H30Zm26-7 14 7v5H51Z" fill="${COLORS.gold}"/><path d="m32 62 5 7m0-9 5 9m0-11 5 11m11-11 5 11m0-9 5 9" fill="none" stroke-width=".55"/><path d="M43 38h15v8l4 2-5 3-3 6-9-4-2-6Z" fill="${COLORS.paper}"/><g fill="${suit.color}">${hair}</g><path d="m52 42 5 0m-2 1v1m-2 7h3m-8-9-1 5 3 1" fill="none"/><g fill="${COLORS.gold}">${ornaments[rank]}</g>${beard}<path d="m44 55 6 8 6-7-1 11H45Z" fill="${COLORS.paper}"/><path d="M50 58v8" stroke-width=".5"/></g><path d="m27 43 2 3-2 3-2-3Zm46 11 2 3-2 3-2-3Z" fill="${COLORS.gold}"/>`;
   return `<rect x="23" y="23" width="54" height="98" rx="1" fill="#ece0bf" stroke="${COLORS.border}" stroke-width=".7"/><rect x="26" y="26" width="48" height="92" fill="none" stroke="${COLORS.gold}" stroke-width=".4"/>${half}<g transform="rotate(180 50 72)">${half}</g><rect x="27" y="69" width="46" height="6" fill="${suit.color}"/><path d="M28 72h44" stroke="${COLORS.gold}" stroke-width=".6"/>${pip(suit, 18, 72, 8)}${pip(suit, 82, 72, 8, true)}`;
 }
@@ -8143,14 +8163,14 @@ function cardSvg(card) {
   const corners = corner(rank, suit);
   let center;
   if (rank === 'A') {
-    center = `<path d="M37 42q13-10 26 0M37 102q13 10 26 0M35 45q-17 27 0 54m30-54q17 27 0 54" fill="none" stroke="${COLORS.gold}" stroke-width=".7"/><path d="m35 52-4-4 0 7m1 7-5-3 2 7m2 6-5-1 3 5m1 6-4 1 5 5m1 5-3 3 6 1m30-44 4-4 0 7m-1 7 5-3-2 7m-2 6 5-1-3 5m-1 6 4 1-5 5m-1 5 3 3-6 1" fill="none" stroke="${COLORS.gold}" stroke-width=".6"/>${pip(suit, 50, 72, 32)}`;
+    center = cardTrim(suit) + `<path d="M37 42q13-10 26 0M37 102q13 10 26 0M35 45q-17 27 0 54m30-54q17 27 0 54" fill="none" stroke="${COLORS.gold}" stroke-width=".7"/><path d="m35 52-4-4 0 7m1 7-5-3 2 7m2 6-5-1 3 5m1 6-4 1 5 5m1 5-3 3 6 1m30-44 4-4 0 7m-1 7 5-3-2 7m-2 6 5-1-3 5m-1 6 4 1-5 5m-1 5 3 3-6 1" fill="none" stroke="${COLORS.gold}" stroke-width=".6"/>${pip(suit, 50, 72, 32)}`;
   } else if (Object.hasOwn(PIPS, rank)) {
-    center = PIPS[rank].map(([x, y, inverted]) => pip(suit, x, y, 17, inverted)).join('');
+    center = cardTrim(suit) + PIPS[rank].map(([x, y, inverted]) => pip(suit, x, y, 17, inverted)).join('');
   } else {
-    const portraits = TABLE_CITIES.map(({ id }) =>
-      `<use class="city-figure ${id}" href="#figure-${id}-${rank}" x="17" y="16" width="66" height="112" aria-hidden="true"/>`
+    const framedPortraits = TABLE_CITIES.map(({ id }) =>
+      `<use class="city-figure ${id}" href="#figure-${id}-${rank}" x="23" y="22" width="54" height="100" aria-hidden="true"/>`
     ).join('');
-    center = `<g class="standard-figure">${court(rank, suit)}</g>${portraits}`;
+    center = courtFrame(rank, suit) + `<g class="standard-figure">${court(rank, suit)}</g>${framedPortraits}`;
   }
   return svgRoot(`${RANK_NAMES[rank]} de ${suit.name}`, `<rect x=".7" y=".7" width="98.6" height="142.6" rx="5.5" fill="${COLORS.paper}" stroke="${COLORS.border}" stroke-width="1.1"/><rect x="3.2" y="3.2" width="93.6" height="137.6" rx="3.5" fill="none" stroke="#fff8e7" stroke-width="1.2"/><path d="M24 6h52M24 138h52M6 40v64m88-64v64" stroke="${COLORS.border}" stroke-width=".4" opacity=".65"/><g fill="${COLORS.gold}" opacity=".15"><circle cx="6" cy="36" r=".8"/><circle cx="94" cy="108" r=".8"/><circle cx="82" cy="8" r=".6"/><circle cx="18" cy="136" r=".6"/><circle cx="8" cy="119" r=".5"/><circle cx="92" cy="25" r=".5"/></g>${corners}<g transform="rotate(180 50 72)">${corners}</g><g class="card-illustration">${center}</g>`);
 }
@@ -8183,7 +8203,7 @@ return Object.freeze({ "cardLabel": cardLabel, "cardSvg": cardSvg, "cardBackSvg"
 })();
 
 __cuarentaModules["js/carton.js"] = (() => {
-const { cardSvg: cardSvg } = __cuarentaModules["js/cards.js"];
+const { cardBackSvg: cardBackSvg, cardSvg: cardSvg } = __cuarentaModules["js/cards.js"];
 
 
 
@@ -8212,7 +8232,8 @@ function startCartonCount(root, view, animated, onPileStart) {
     const face = document.createElement('div');
     face.className = deal ? 'carton-face carton-dealt' : 'carton-face';
     face.dataset.card = card.id;
-    face.innerHTML = cardSvg(card);
+    face.innerHTML = '<span class="carton-card-back" aria-hidden="true">' + cardBackSvg() +
+      '</span><span class="carton-card-front">' + cardSvg(card) + '</span>';
     if (previous && deal) {
       previous.className = 'carton-under';
       previous.setAttribute('aria-hidden', 'true');
@@ -8235,10 +8256,8 @@ function startCartonCount(root, view, animated, onPileStart) {
       display(index, captured[index], false);
       panel.dataset.active = 'false';
       panel.dataset.finished = 'true';
-      panel.querySelector('.carton-award').hidden = false;
     });
     root.dataset.complete = 'true';
-    root.querySelector('.carton-receipt').hidden = false;
     status.textContent = 'Conteo completo';
     next.hidden = false;
     skip.hidden = true;
@@ -8259,7 +8278,7 @@ function startCartonCount(root, view, animated, onPileStart) {
       onPileStart();
     }
     display(seat, ++count, true);
-    timer = setTimeout(step, count === captured[seat] ? 580 : 265);
+    timer = setTimeout(step, count === captured[seat] ? 720 : 490);
   }
 
   function visibilityChanged() {
@@ -11900,45 +11919,18 @@ function advanceTutorial() {
   if (lesson && tutorialSolved.has(lesson)) selectTutorialStep(tutorialStep + 1);
 }
 
-function cartonExplanation(view) {
-  const { captured, base, awarded } = view.roundSummary;
-  const recipient = base.findIndex(points => points > 0);
-  if (recipient < 0) return 'Ninguna pila llegó a 20 cartas.';
-  const total = captured[recipient];
-  let reason;
-  if (captured[0] === captured[1]) {
-    const dealerName = view.players[recipient].name;
-    reason = dealerName === 'Tú' ? 'Dos por dar. Tú repartes el siguiente ciclo.'
-      : `Dos por dar. ${esc(dealerName)} reparte el siguiente ciclo.`;
-  } else if (total === 20) {
-    reason = '20 cartas dan 6 puntos de cartón.';
-  } else {
-    const extra = total - 20;
-    reason = `${total} cartas dan 6 + ${extra} = ${6 + extra} puntos.`;
-    if (6 + extra !== base[recipient]) reason += ` Se redondea a ${base[recipient]}.`;
-  }
-  if (awarded[recipient] < base[recipient]) reason += ` Por el tope de 30 se suman ${awarded[recipient]}.`;
-  return reason;
-}
-
 function showRoundSummary(view = getView(), inPractice = false) {
   if (view?.status !== 'round-end') return;
-  const { awarded, leftover } = view.roundSummary;
   const players = view.players.map((player, seat) => `
     <div class="carton-player" data-seat="${seat}" data-active="false" data-finished="false">
       <h3 class="carton-name">${esc(player.name)}</h3>
       <div class="carton-stack" data-stacked="false"></div>
       <div class="carton-tally"><strong class="carton-count-value">0</strong> <small>cartas</small></div>
-      <div class="carton-award" hidden>+${awarded[seat]} puntos · ${player.score}/40</div>
     </div>`).join('');
-  showModal('round', `${modalHeader('Conteo del cartón', `Fin del ciclo ${view.round}`)}
+  showModal('round', `${modalHeader('Cartas recogidas', `Fin del ciclo ${view.round}`)}
     <section class="carton-count" data-mode="${inPractice ? 'practice' : 'game'}" data-complete="false" aria-label="Cartas recogidas por jugador">
       <div class="carton-stage">${players}</div>
       <p class="carton-status" role="status">Cartas recogidas</p>
-      <div class="carton-receipt" hidden>
-        <p>${cartonExplanation(view)}</p>
-        ${leftover ? `<p>${leftover === 1 ? 'Se descarta 1 carta de la mesa.' : `Se descartan ${leftover} cartas de la mesa.`}</p>` : ''}
-      </div>
       <div class="carton-actions">
         <button type="button" class="button outline" data-action="skip-carton">Omitir conteo</button>
         <button type="button" class="button primary carton-continue" hidden data-action="${inPractice ? 'carton-practice-finish' : 'next-round'}">${inPractice ? 'Ver mi práctica' : 'Barajar y seguir'} ${icon('arrow')}</button>

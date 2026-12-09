@@ -1692,45 +1692,18 @@ function advanceTutorial() {
   if (lesson && tutorialSolved.has(lesson)) selectTutorialStep(tutorialStep + 1);
 }
 
-function cartonExplanation(view) {
-  const { captured, base, awarded } = view.roundSummary;
-  const recipient = base.findIndex(points => points > 0);
-  if (recipient < 0) return 'Ninguna pila llegó a 20 cartas.';
-  const total = captured[recipient];
-  let reason;
-  if (captured[0] === captured[1]) {
-    const dealerName = view.players[recipient].name;
-    reason = dealerName === 'Tú' ? 'Dos por dar. Tú repartes el siguiente ciclo.'
-      : `Dos por dar. ${esc(dealerName)} reparte el siguiente ciclo.`;
-  } else if (total === 20) {
-    reason = '20 cartas dan 6 puntos de cartón.';
-  } else {
-    const extra = total - 20;
-    reason = `${total} cartas dan 6 + ${extra} = ${6 + extra} puntos.`;
-    if (6 + extra !== base[recipient]) reason += ` Se redondea a ${base[recipient]}.`;
-  }
-  if (awarded[recipient] < base[recipient]) reason += ` Por el tope de 30 se suman ${awarded[recipient]}.`;
-  return reason;
-}
-
 function showRoundSummary(view = getView(), inPractice = false) {
   if (view?.status !== 'round-end') return;
-  const { awarded, leftover } = view.roundSummary;
   const players = view.players.map((player, seat) => `
     <div class="carton-player" data-seat="${seat}" data-active="false" data-finished="false">
       <h3 class="carton-name">${esc(player.name)}</h3>
       <div class="carton-stack" data-stacked="false"></div>
       <div class="carton-tally"><strong class="carton-count-value">0</strong> <small>cartas</small></div>
-      <div class="carton-award" hidden>+${awarded[seat]} puntos · ${player.score}/40</div>
     </div>`).join('');
-  showModal('round', `${modalHeader('Conteo del cartón', `Fin del ciclo ${view.round}`)}
+  showModal('round', `${modalHeader('Cartas recogidas', `Fin del ciclo ${view.round}`)}
     <section class="carton-count" data-mode="${inPractice ? 'practice' : 'game'}" data-complete="false" aria-label="Cartas recogidas por jugador">
       <div class="carton-stage">${players}</div>
       <p class="carton-status" role="status">Cartas recogidas</p>
-      <div class="carton-receipt" hidden>
-        <p>${cartonExplanation(view)}</p>
-        ${leftover ? `<p>${leftover === 1 ? 'Se descarta 1 carta de la mesa.' : `Se descartan ${leftover} cartas de la mesa.`}</p>` : ''}
-      </div>
       <div class="carton-actions">
         <button type="button" class="button outline" data-action="skip-carton">Omitir conteo</button>
         <button type="button" class="button primary carton-continue" hidden data-action="${inPractice ? 'carton-practice-finish' : 'next-round'}">${inPractice ? 'Ver mi práctica' : 'Barajar y seguir'} ${icon('arrow')}</button>

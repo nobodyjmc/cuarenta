@@ -1,4 +1,4 @@
-import { cardSvg } from './cards.js';
+import { cardBackSvg, cardSvg } from './cards.js';
 
 /** Animate a projection of the completed cycle. Scoring and ownership are already settled. */
 export function startCartonCount(root, view, animated, onPileStart) {
@@ -25,7 +25,8 @@ export function startCartonCount(root, view, animated, onPileStart) {
     const face = document.createElement('div');
     face.className = deal ? 'carton-face carton-dealt' : 'carton-face';
     face.dataset.card = card.id;
-    face.innerHTML = cardSvg(card);
+    face.innerHTML = '<span class="carton-card-back" aria-hidden="true">' + cardBackSvg() +
+      '</span><span class="carton-card-front">' + cardSvg(card) + '</span>';
     if (previous && deal) {
       previous.className = 'carton-under';
       previous.setAttribute('aria-hidden', 'true');
@@ -48,10 +49,8 @@ export function startCartonCount(root, view, animated, onPileStart) {
       display(index, captured[index], false);
       panel.dataset.active = 'false';
       panel.dataset.finished = 'true';
-      panel.querySelector('.carton-award').hidden = false;
     });
     root.dataset.complete = 'true';
-    root.querySelector('.carton-receipt').hidden = false;
     status.textContent = 'Conteo completo';
     next.hidden = false;
     skip.hidden = true;
@@ -72,7 +71,7 @@ export function startCartonCount(root, view, animated, onPileStart) {
       onPileStart();
     }
     display(seat, ++count, true);
-    timer = setTimeout(step, count === captured[seat] ? 580 : 265);
+    timer = setTimeout(step, count === captured[seat] ? 720 : 490);
   }
 
   function visibilityChanged() {

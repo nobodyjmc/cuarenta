@@ -1,5 +1,13 @@
 # Validación de la entrega local
 
+## Cartas de figura y conteo visual · versión 0.25.1 · 9 de diciembre de 2026
+
+- J, Q y K usan un marco de inspiración clásica con esmaltes azul, rojo y dorado; el grabado de la ciudad seleccionada se mantiene en el centro.
+- El conteo gira cada carta desde el reverso y la sostiene en pantalla antes de mostrar la siguiente. El naipe y el total de cartas recogidas tienen más espacio en pantallas pequeñas; **Omitir conteo** sigue disponible.
+- El resumen final muestra los nombres y la cantidad de cartas recogidas por jugador. Se quitaron el desglose de puntos y las operaciones.
+- Las compilaciones locales de HTML independiente y GitHub Pages finalizaron correctamente (16 módulos; Pages genera dos pistas locales). Las pruebas automáticas se ejecutarán en GitHub Actions al publicar este cambio.
+- La revisión en un teléfono físico no se ha realizado en esta entrega.
+
 ## Sorteo de carta mayor · versión 0.25.0 · 8 de diciembre de 2026
 
 - Al iniciar una partida de Don Julio, seleccionar **Dos jugadores** o pedir revancha, ambos jugadores sacan una carta del mazo. La carta más alta asigna el próximo reparto y el otro jugador abre la partida. Los empates se resuelven sacando otro par.

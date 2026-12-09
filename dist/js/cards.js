@@ -75,7 +75,41 @@ function svgRoot(label, contents) {
 }
 
 function corner(rank, suit) {
-  return `<g class="card-corner" fill="${suit.color}"><text x="11.5" y="19.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="700">${escapeXml(rank)}</text>${pip(suit, 11.5, 28, 8.5)}</g>`;
+  return `<g class="card-corner" fill="${suit.color}"><text x="12" y="20.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18.5" font-weight="700">${escapeXml(rank)}</text>${pip(suit, 12, 30, 9.5)}</g>`;
+}
+
+function cardTrim(suit) {
+  const palette = ['#b83430', '#173f60', '#d1a23f'];
+  let rosettes = '';
+  for (let y = 45, index = 0; y <= 99; y += 9, index++) {
+    const color = palette[index % palette.length];
+    rosettes += '<path d="m8 ' + y + ' 2.2 2.2-2.2 2.2-2.2-2.2Zm84 0 2.2 2.2-2.2 2.2-2.2-2.2Z" fill="' + color + '" stroke="#172b39" stroke-width=".45"/>';
+  }
+  return '<g class="card-trim" fill="none" stroke-linejoin="round">' +
+    '<rect x="4.8" y="4.8" width="90.4" height="134.4" rx="4" stroke="#172b39" stroke-width=".9"/>' +
+    '<rect x="6.8" y="6.8" width="86.4" height="130.4" rx="3" stroke="#b83430" stroke-width=".42"/>' +
+    '<path d="M8 41v62m84-62v62" stroke="#173f60" stroke-width=".75"/>' +
+    rosettes +
+    '<path d="m8 10 2.2 2.2L8 14.4l-2.2-2.2Zm84 0 2.2 2.2L92 14.4l-2.2-2.2ZM8 129.6l2.2 2.2L8 134l-2.2-2.2Zm84 0 2.2 2.2L92 134l-2.2-2.2Z" fill="' + suit.color + '" stroke="#d1a23f" stroke-width=".65"/>' +
+    '</g>';
+}
+
+function courtFrame(rank, suit) {
+  const accent = { J: '#b83430', Q: '#185982', K: '#c69632' }[rank];
+  let jewels = '';
+  for (let y = 27; y <= 117; y += 12) {
+    const color = ((y - 27) / 12) % 3 === 0 ? accent : ((y - 27) / 12) % 3 === 1 ? '#d5aa4a' : '#f4e4c2';
+    jewels += '<path d="m20 ' + y + ' 2.6 3-2.6 3-2.6-3Zm60 0 2.6 3-2.6 3-2.6-3Z" fill="' + color + '" stroke="#172b39" stroke-width=".45"/>';
+  }
+  return '<g class="court-frame">' +
+    '<rect x="15.5" y="15.5" width="69" height="113" rx="2" fill="#f5e8cd" stroke="#14293a" stroke-width="2"/>' +
+    '<rect x="18.2" y="18.2" width="63.6" height="107.6" fill="#fff4dc" stroke="#b83630" stroke-width="1.15"/>' +
+    '<rect x="19" y="21" width="3.1" height="102" fill="#173b5b"/><rect x="77.9" y="21" width="3.1" height="102" fill="#173b5b"/>' +
+    '<rect x="23" y="18.9" width="54" height="2.4" fill="#d1a23f"/><rect x="23" y="122.7" width="54" height="2.4" fill="#d1a23f"/>' +
+    '<path d="M24 19.8h52m-52 104.4h52" stroke="#173b5b" stroke-width=".75"/>' +
+    jewels +
+    '<path d="m24 24 2.2-2.2 2.2 2.2-2.2 2.2Zm52 0 2.2-2.2 2.2 2.2-2.2 2.2Zm-52 96 2.2-2.2 2.2 2.2-2.2 2.2Zm52 0 2.2-2.2 2.2 2.2-2.2 2.2Z" fill="' + suit.color + '" stroke="#f0d082" stroke-width=".6"/>' +
+    '</g>';
 }
 
 function court(rank, suit) {
@@ -87,7 +121,10 @@ function court(rank, suit) {
   const hair = rank === 'Q'
     ? '<path d="M43 38c-8 4-8 16-6 23l7-6 1-17Zm14-1c6 6 7 13 3 23l-5-5Z"/>'
     : '<path d="M43 38c-5 6-4 12 0 16l3-5-1-11Z"/>';
-  const beard = rank === 'K' ? `<path d="M47 48q5 5 11 1l-3 12-9-7Z" fill="${suit.color}"/><path d="m49 51 1 6m3-5-1 7" stroke="${COLORS.gold}" stroke-width=".5"/>` : '';
+  const beard = (rank === 'K' ? `<path d="M47 48q5 5 11 1l-3 12-9-7Z" fill="${suit.color}"/><path d="m49 51 1 6m3-5-1 7" stroke="${COLORS.gold}" stroke-width=".5"/>` : '') +
+    '<path d="m31 62 13-6 5 12H31Zm23-6 14 6v6H52Z" fill="#b83430" stroke="#172b39" stroke-width=".6"/>' +
+    '<path d="m34 62 3 6m2-8 4 9m12-11 4 11m2-8 4 8" fill="none" stroke="#f4dfaa" stroke-width=".8"/>' +
+    '<path d="m39 62 2 2-2 2-2-2Zm18-2 2 2-2 2-2-2Zm7 3 2 2-2 2-2-2Z" fill="#d5a744"/>';
   const half = `<g stroke="${suit.color}" stroke-width=".7" stroke-linejoin="round"><path d="M29 69v-8l16-7h11l15 7v8Z" fill="${suit.color}"/><path d="m30 63 14-7 6 12H30Zm26-7 14 7v5H51Z" fill="${COLORS.gold}"/><path d="m32 62 5 7m0-9 5 9m0-11 5 11m11-11 5 11m0-9 5 9" fill="none" stroke-width=".55"/><path d="M43 38h15v8l4 2-5 3-3 6-9-4-2-6Z" fill="${COLORS.paper}"/><g fill="${suit.color}">${hair}</g><path d="m52 42 5 0m-2 1v1m-2 7h3m-8-9-1 5 3 1" fill="none"/><g fill="${COLORS.gold}">${ornaments[rank]}</g>${beard}<path d="m44 55 6 8 6-7-1 11H45Z" fill="${COLORS.paper}"/><path d="M50 58v8" stroke-width=".5"/></g><path d="m27 43 2 3-2 3-2-3Zm46 11 2 3-2 3-2-3Z" fill="${COLORS.gold}"/>`;
   return `<rect x="23" y="23" width="54" height="98" rx="1" fill="#ece0bf" stroke="${COLORS.border}" stroke-width=".7"/><rect x="26" y="26" width="48" height="92" fill="none" stroke="${COLORS.gold}" stroke-width=".4"/>${half}<g transform="rotate(180 50 72)">${half}</g><rect x="27" y="69" width="46" height="6" fill="${suit.color}"/><path d="M28 72h44" stroke="${COLORS.gold}" stroke-width=".6"/>${pip(suit, 18, 72, 8)}${pip(suit, 82, 72, 8, true)}`;
 }
@@ -104,14 +141,14 @@ export function cardSvg(card) {
   const corners = corner(rank, suit);
   let center;
   if (rank === 'A') {
-    center = `<path d="M37 42q13-10 26 0M37 102q13 10 26 0M35 45q-17 27 0 54m30-54q17 27 0 54" fill="none" stroke="${COLORS.gold}" stroke-width=".7"/><path d="m35 52-4-4 0 7m1 7-5-3 2 7m2 6-5-1 3 5m1 6-4 1 5 5m1 5-3 3 6 1m30-44 4-4 0 7m-1 7 5-3-2 7m-2 6 5-1-3 5m-1 6 4 1-5 5m-1 5 3 3-6 1" fill="none" stroke="${COLORS.gold}" stroke-width=".6"/>${pip(suit, 50, 72, 32)}`;
+    center = cardTrim(suit) + `<path d="M37 42q13-10 26 0M37 102q13 10 26 0M35 45q-17 27 0 54m30-54q17 27 0 54" fill="none" stroke="${COLORS.gold}" stroke-width=".7"/><path d="m35 52-4-4 0 7m1 7-5-3 2 7m2 6-5-1 3 5m1 6-4 1 5 5m1 5-3 3 6 1m30-44 4-4 0 7m-1 7 5-3-2 7m-2 6 5-1-3 5m-1 6 4 1-5 5m-1 5 3 3-6 1" fill="none" stroke="${COLORS.gold}" stroke-width=".6"/>${pip(suit, 50, 72, 32)}`;
   } else if (Object.hasOwn(PIPS, rank)) {
-    center = PIPS[rank].map(([x, y, inverted]) => pip(suit, x, y, 17, inverted)).join('');
+    center = cardTrim(suit) + PIPS[rank].map(([x, y, inverted]) => pip(suit, x, y, 17, inverted)).join('');
   } else {
-    const portraits = TABLE_CITIES.map(({ id }) =>
-      `<use class="city-figure ${id}" href="#figure-${id}-${rank}" x="17" y="16" width="66" height="112" aria-hidden="true"/>`
+    const framedPortraits = TABLE_CITIES.map(({ id }) =>
+      `<use class="city-figure ${id}" href="#figure-${id}-${rank}" x="23" y="22" width="54" height="100" aria-hidden="true"/>`
     ).join('');
-    center = `<g class="standard-figure">${court(rank, suit)}</g>${portraits}`;
+    center = courtFrame(rank, suit) + `<g class="standard-figure">${court(rank, suit)}</g>${framedPortraits}`;
   }
   return svgRoot(`${RANK_NAMES[rank]} de ${suit.name}`, `<rect x=".7" y=".7" width="98.6" height="142.6" rx="5.5" fill="${COLORS.paper}" stroke="${COLORS.border}" stroke-width="1.1"/><rect x="3.2" y="3.2" width="93.6" height="137.6" rx="3.5" fill="none" stroke="#fff8e7" stroke-width="1.2"/><path d="M24 6h52M24 138h52M6 40v64m88-64v64" stroke="${COLORS.border}" stroke-width=".4" opacity=".65"/><g fill="${COLORS.gold}" opacity=".15"><circle cx="6" cy="36" r=".8"/><circle cx="94" cy="108" r=".8"/><circle cx="82" cy="8" r=".6"/><circle cx="18" cy="136" r=".6"/><circle cx="8" cy="119" r=".5"/><circle cx="92" cy="25" r=".5"/></g>${corners}<g transform="rotate(180 50 72)">${corners}</g><g class="card-illustration">${center}</g>`);
 }
