@@ -122,7 +122,9 @@ function court(rank, suit) {
     ? '<path d="M43 38c-8 4-8 16-6 23l7-6 1-17Zm14-1c6 6 7 13 3 23l-5-5Z"/>'
     : '<path d="M43 38c-5 6-4 12 0 16l3-5-1-11Z"/>';
   const beard = (rank === 'K' ? `<path d="M47 48q5 5 11 1l-3 12-9-7Z" fill="${suit.color}"/><path d="m49 51 1 6m3-5-1 7" stroke="${COLORS.gold}" stroke-width=".5"/>` : '') +
-    '<path d="m31 62 13-6 5 12H31Zm23-6 14 6v6H52Z" fill="#b83430" stroke="#172b39" stroke-width=".6"/>' +
+    '<path d="m31 62 13-6 5 12H31Z" fill="#b83430" stroke="#172b39" stroke-width=".6"/>' +
+    '<path d="m54 56 14 6v6H52Z" fill="#173f60" stroke="#172b39" stroke-width=".6"/>' +
+    '<path d="m44 56 7-2 5 14-5 1Z" fill="#d5a744" stroke="#172b39" stroke-width=".55"/>' +
     '<path d="m34 62 3 6m2-8 4 9m12-11 4 11m2-8 4 8" fill="none" stroke="#f4dfaa" stroke-width=".8"/>' +
     '<path d="m39 62 2 2-2 2-2-2Zm18-2 2 2-2 2-2-2Zm7 3 2 2-2 2-2-2Z" fill="#d5a744"/>';
   const half = `<g stroke="${suit.color}" stroke-width=".7" stroke-linejoin="round"><path d="M29 69v-8l16-7h11l15 7v8Z" fill="${suit.color}"/><path d="m30 63 14-7 6 12H30Zm26-7 14 7v5H51Z" fill="${COLORS.gold}"/><path d="m32 62 5 7m0-9 5 9m0-11 5 11m11-11 5 11m0-9 5 9" fill="none" stroke-width=".55"/><path d="M43 38h15v8l4 2-5 3-3 6-9-4-2-6Z" fill="${COLORS.paper}"/><g fill="${suit.color}">${hair}</g><path d="m52 42 5 0m-2 1v1m-2 7h3m-8-9-1 5 3 1" fill="none"/><g fill="${COLORS.gold}">${ornaments[rank]}</g>${beard}<path d="m44 55 6 8 6-7-1 11H45Z" fill="${COLORS.paper}"/><path d="M50 58v8" stroke-width=".5"/></g><path d="m27 43 2 3-2 3-2-3Zm46 11 2 3-2 3-2-3Z" fill="${COLORS.gold}"/>`;
