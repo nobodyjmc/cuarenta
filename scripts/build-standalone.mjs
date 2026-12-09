@@ -28,7 +28,7 @@ function localPath(root, from, specifier) {
 
 // City artwork is served as individual files in dist and travels inside the portable document.
 async function inlineCityArtwork(source, root, entryHtml) {
-  const literal = /(["'])(\.\/assets\/mesas\/[A-Za-z0-9-]+\.webp)\1/g;
+  const literal = /(["'])(\.\/assets\/mesas\/[A-Za-z0-9-]+\.(?:webp|png))\1/g;
   const paths = new Set(Array.from(source.matchAll(literal), match => match[2]));
   if (!paths.size) return source;
   const realRoot = await realpath(root);
@@ -36,7 +36,8 @@ async function inlineCityArtwork(source, root, entryHtml) {
     const target = await realpath(localPath(root, entryHtml, specifier));
     assertInside(realRoot, target, specifier);
     const bytes = await readFile(target);
-    return [specifier, 'data:image/webp;base64,' + bytes.toString('base64')];
+    const mime = specifier.endsWith('.png') ? 'image/png' : 'image/webp';
+    return [specifier, 'data:' + mime + ';base64,' + bytes.toString('base64')];
   }));
   const urls = new Map(resources);
   return source.replace(literal, (_, quote, specifier) => quote + urls.get(specifier) + quote);

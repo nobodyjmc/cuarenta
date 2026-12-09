@@ -1,5 +1,3 @@
-import { TABLE_CITIES } from './table-art.js';
-
 /** Original, dependency-free SVG artwork for the forty-card Cuarenta deck. */
 const COLORS = Object.freeze({
   paper: '#f5e9ce',
@@ -147,10 +145,8 @@ export function cardSvg(card) {
   } else if (Object.hasOwn(PIPS, rank)) {
     center = cardTrim(suit) + PIPS[rank].map(([x, y, inverted]) => pip(suit, x, y, 17, inverted)).join('');
   } else {
-    const framedPortraits = TABLE_CITIES.map(({ id }) =>
-      `<use class="city-figure ${id}" href="#figure-${id}-${rank}" x="23" y="22" width="54" height="100" aria-hidden="true"/>`
-    ).join('');
-    center = courtFrame(rank, suit) + `<g class="standard-figure">${court(rank, suit)}</g>${framedPortraits}`;
+    center = courtFrame(rank, suit) +
+      '<use class="court-reference" href="#figure-court-reference" x="24" y="22" width="52" height="100" aria-hidden="true"/>';
   }
   return svgRoot(`${RANK_NAMES[rank]} de ${suit.name}`, `<rect x=".7" y=".7" width="98.6" height="142.6" rx="5.5" fill="${COLORS.paper}" stroke="${COLORS.border}" stroke-width="1.1"/><rect x="3.2" y="3.2" width="93.6" height="137.6" rx="3.5" fill="none" stroke="#fff8e7" stroke-width="1.2"/><path d="M24 6h52M24 138h52M6 40v64m88-64v64" stroke="${COLORS.border}" stroke-width=".4" opacity=".65"/><g fill="${COLORS.gold}" opacity=".15"><circle cx="6" cy="36" r=".8"/><circle cx="94" cy="108" r=".8"/><circle cx="82" cy="8" r=".6"/><circle cx="18" cy="136" r=".6"/><circle cx="8" cy="119" r=".5"/><circle cx="92" cy="25" r=".5"/></g>${corners}<g transform="rotate(180 50 72)">${corners}</g><g class="card-illustration">${center}</g>`);
 }
