@@ -163,18 +163,26 @@ function renderHome() {
   const saved = session.view(0);
   const draw = session.dealerDraw;
   const canResume = draw || (saved && saved.status !== 'finished');
-  app.innerHTML = shell(`<section class="quick-home studio-home" aria-labelledby="setup-heading">
+  app.innerHTML = shell(`<section class="quick-home studio-home edition-home" aria-labelledby="setup-heading">
     <div class="home-cover">
       <h1 id="setup-heading">Cuarenta</h1>
-      <div class="studio-illustration">${COVER_CARDS}</div>
+      <div class="cover-mat">
+        <div class="studio-illustration" aria-hidden="true">${COVER_CARDS}</div>
+        <button class="cover-custom" type="button" data-action="felt-settings">
+          <span class="cover-swatch" aria-hidden="true"></span>
+          <span class="cover-city"><b data-table-city-name>${esc(cityNames[prefs.tableCity])}</b><small data-studio-felt-name>${esc(feltNames[prefs.feltTheme])}</small></span>
+          <span class="cover-change">Cambiar mesa ${icon('palette')}</span>
+        </button>
+      </div>
     </div>
     <div class="home-actions${canResume ? ' has-saved' : ''}">
       ${canResume ? `<button class="button resume-button" type="button" data-action="resume">${icon('play')} <span>${draw ? 'Continuar sorteo' : 'Continuar partida'}</span><span class="resume-score">${draw ? icon('arrow') : `${saved.players[0].score} a ${saved.players[1].score}`}</span></button>` : ''}
-      <button class="button primary start-button" type="button" data-action="quick-play"><span>Jugar contra ${esc(newGameOptions().names[1])}</span>${icon('arrow')}</button>
+      <button class="button primary start-button" type="button" data-action="quick-play"><span class="home-solo-label">Jugar contra ${esc(newGameOptions().names[1])}</span>${icon('arrow')}</button>
       ${privateAvailable ? `<button class="button local-entry private-entry" type="button" data-action="private-table">${icon('shield')}<span>${privateTable.credential ? 'Volver a mi mesa privada' : 'Mesa privada'}</span>${icon('arrow')}</button>` : ''}
-      <button class="button learn-entry studio-row" type="button" data-action="tutorial">${icon('book')}<span>Aprender a jugar<small>Practica una mano con ayuda</small></span>${icon('arrow')}</button>
-      <button class="button local-entry studio-row" type="button" data-action="local-game">${icon('people')}<span>Dos jugadores<small>Compartan el mismo dispositivo</small></span>${icon('arrow')}</button>
-      <button class="button studio-row studio-custom" type="button" data-action="felt-settings">${icon('palette')}<span>Personalizar mesa<small><b data-table-city-name>${esc(cityNames[prefs.tableCity])}</b> · <b data-studio-felt-name>${esc(feltNames[prefs.feltTheme])}</b></small></span><i class="studio-felt-dot" aria-hidden="true"></i></button>
+      <div class="home-alternatives">
+        <button class="button learn-entry" type="button" data-action="tutorial">${icon('book')}<span>Aprender a jugar<small>Mano guiada</small></span></button>
+        <button class="button local-entry" type="button" data-action="local-game">${icon('people')}<span>Dos jugadores<small>Un dispositivo</small></span></button>
+      </div>
     </div>
   </section>`);
 }
@@ -1149,12 +1157,18 @@ function showTableAppearance() {
           <span class="taller-city-print" data-follow-city data-city="${prefs.tableCity}" aria-hidden="true"></span>
           <span class="sample-pair" aria-hidden="true">${COVER_CARDS}</span>
         </div>
-        <figcaption aria-live="polite"><strong data-table-city-name>${cityNames[prefs.tableCity]}</strong><span class="sample-color">Paño <b data-table-felt-name>${feltNames[prefs.feltTheme]}</b></span></figcaption>
+        <figcaption aria-live="polite" aria-atomic="true">
+          <strong data-table-city-name>${cityNames[prefs.tableCity]}</strong>
+          <span class="sample-color">Paño <b data-table-felt-name>${feltNames[prefs.feltTheme]}</b></span>
+          <span class="sample-landmark" data-table-city-detail>${esc(cityDetails[prefs.tableCity])}</span>
+        </figcaption>
       </figure>
-      <p id="table-city-label" class="table-choice-label">Elige una ciudad</p>
-      <div class="city-options" role="group" aria-labelledby="table-city-label">${cities}</div>
-      <p id="table-color-label" class="table-choice-label">Color del paño</p>
-      <div class="felt-options" role="group" aria-labelledby="table-color-label">${colors}</div>
+      <div class="table-materials">
+        <p id="table-city-label" class="table-choice-label">Ciudad</p>
+        <div class="city-options" role="group" aria-labelledby="table-city-label">${cities}</div>
+        <p id="table-color-label" class="table-choice-label">Color del paño</p>
+        <div class="felt-options" role="group" aria-labelledby="table-color-label">${colors}</div>
+      </div>
     </div>
     ${settingsFooter()}`);
   modal.scrollTop = 0;

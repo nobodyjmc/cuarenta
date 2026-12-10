@@ -1,0 +1,126 @@
+/* The city's seal is printed on the panorama and shows through an empty table. */
+:is(html[data-city="quito"], [data-art-city="quito"]) {
+  --mesa-metal: #edc38c;
+  --mesa-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 32h34M6 32V16l4-9 4 9v6l6-6 6 6v-6l4-9 4 9v16M6 17h8m12 0h8M10 7V4m20 3V4M9 23v-3m3 3v-3m16 3v-3m3 3v-3M17 32v-4q3-6 6 0v4'/%3E%3Ccircle cx='20' cy='23' r='1.6'/%3E%3C/svg%3E");
+}
+:is(html[data-city="guayaquil"], [data-art-city="guayaquil"]) {
+  --mesa-metal: #e2c791;
+  --mesa-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 32h32M8 29h18v-3h-7v-3h-7m7 0 1-10h7l2 16m-11-16h11m-9 0V9h7v4m-8-4 4.5-4L28 9m-4.5-4V3m-3 14h7m-7.5 4h8m-4.5-8V9m0 20v-4m-20-6 4-3 4 3v6m-8-5h8'/%3E%3C/svg%3E");
+}
+:is(html[data-city="cuenca"], [data-art-city="cuenca"]) {
+  --mesa-metal: #e1c79f;
+  --mesa-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 32h34M5 31v-9h30v9M5 22v-3q0-4 4-7 4 3 4 7v3m1 0v-5q0-6 6-10 6 4 6 10v5m1 0v-3q0-4 4-7 4 3 4 7v3M9 12V9m22 3V9M20 7V3m-2 2h4M6 19h6m3-2h10m3 2h6M16 32v-4a4 4 0 0 1 8 0v4m-16-2v-4m24 4v-4'/%3E%3C/svg%3E");
+}
+:is(html[data-city="loja"], [data-art-city="loja"]) {
+  --mesa-metal: #f0c68d;
+  --mesa-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M25 13l4 3-9 12c1 6-4 10-9 8-6-2-7-8-3-12 1-2 4-2 5-4 1-3 4-5 7-3zm1-1 3-6 5-3 2 2-2 6-5 4M11 29l5 4m-6-2 4 3M14 30l15-19m1-5 3 2'/%3E%3Ccircle cx='18' cy='23' r='2.6'/%3E%3C/svg%3E");
+}
+:is(html[data-city="manta"], [data-art-city="manta"]) {
+  --mesa-metal: #efcc9a;
+  --mesa-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 24h22l10-4-5 9H10zM10 24v-6h10v6m-7-3h4m4 3V5m0 3 9 11-8-1m-1-8L12 17M4 33q4-3 8 0t8 0 8 0 8 0'/%3E%3C/svg%3E");
+}
+:is(html[data-city="ambato"], [data-art-city="ambato"]) {
+  --mesa-metal: #edc0a7;
+  --mesa-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M20 10C13 0 7 9 13 14c-10-3-12 8-3 9-6 7 4 13 9 4 3 10 13 6 10-2 10 0 10-11 1-11 4-8-6-13-10-4zM21 27q1 5 6 9m-3-3q5-7 12-6-2 6-12 6'/%3E%3Ccircle cx='20' cy='18' r='4'/%3E%3C/svg%3E");
+}
+
+/* The cloth takes its dye from the selected felt. Its soft center stays clear of print. */
+.app-viewport.is-playing .game-column,
+#modal[data-kind="practice"] .game-column {
+  --mesa-selvedge: color-mix(in srgb, var(--mesa-metal) 42%, var(--felt-edge));
+  border-color: var(--mesa-selvedge);
+  background-color: var(--felt-edge);
+  background-image:
+    radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--felt-center) 94%, transparent) 3%, color-mix(in srgb, var(--felt-center) 78%, transparent) 38%, transparent 92%),
+    var(--city-grain), var(--felt-surface);
+  background-size: cover, 232px 232px, cover;
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow: inset 0 0 0 3px #100d0b44, inset 0 0 0 4px color-mix(in srgb, var(--mesa-metal) 17%, transparent);
+}
+
+.city-frontispiece {
+  position: relative;
+  --sign-paper: color-mix(in srgb, var(--felt-center) 48%, #f7ddb6);
+  --sign-ink: color-mix(in srgb, var(--felt-edge) 84%, #110e0a);
+  border-bottom: 1px solid color-mix(in srgb, var(--mesa-metal) 60%, var(--felt-edge));
+  box-shadow: inset 0 -5px 10px -6px #000b;
+}
+
+.city-frontispiece::before,
+.city-frontispiece::after {
+  content: "";
+  position: absolute;
+  right: clamp(9px, 3%, 16px);
+  bottom: 7px;
+  width: clamp(27px, 6vw, 37px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.city-frontispiece::before {
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid var(--mesa-metal);
+  background: var(--felt-edge);
+  box-shadow: 0 1px 3px #0008, inset 0 0 0 2px var(--felt-edge), inset 0 0 0 3px color-mix(in srgb, var(--mesa-metal) 45%, var(--felt-edge));
+}
+.city-frontispiece::after {
+  background: var(--mesa-metal);
+  -webkit-mask: var(--mesa-emblem) center / 74% no-repeat;
+  mask: var(--mesa-emblem) center / 74% no-repeat;
+}
+
+.app-viewport.is-playing .workspace[data-table-layout] .game-table > .table-city-art,
+#modal[data-kind="practice"] .game-table > .table-city-art {
+  color: color-mix(in srgb, var(--mesa-metal) 76%, var(--felt-center));
+  opacity: .46;
+  bottom: 2.5%;
+  max-height: 50%;
+}
+
+.app-viewport.is-playing .workspace[data-table-layout] .game-table:has(.table-cards-many) > .table-city-art,
+#modal[data-kind="practice"] .game-table:has(.table-cards-many) > .table-city-art {
+  opacity: .20;
+}
+
+.app-viewport.is-playing .table-cards > .empty-table,
+#modal[data-kind="practice"] .table-cards > .empty-table {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f8ecd4;
+  text-shadow: 0 1px 3px #17120fc9;
+  font: italic 16px/1.1 Georgia, serif;
+}
+.app-viewport.is-playing .table-cards > .empty-table::before,
+#modal[data-kind="practice"] .table-cards > .empty-table::before {
+  content: "";
+  width: clamp(26px, 5vh, 44px);
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--mesa-metal) 82%, var(--felt-center));
+  -webkit-mask: var(--mesa-emblem) center / contain no-repeat;
+  mask: var(--mesa-emblem) center / contain no-repeat;
+}
+
+.app-viewport.is-playing.is-compact-play .city-frontispiece::before,
+.app-viewport.is-playing.is-compact-play .city-frontispiece::after {
+  right: 6px;
+  bottom: 4px;
+  width: 22px;
+}
+@media (max-height: 460px), (max-width: 360px) and (max-height: 600px) {
+  .app-viewport.is-playing .table-cards > .empty-table,
+  #modal[data-kind="practice"] .table-cards > .empty-table {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .app-viewport.is-playing .table-cards > .empty-table::before,
+  #modal[data-kind="practice"] .table-cards > .empty-table::before { width: 18px; }
+}

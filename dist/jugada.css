@@ -1,0 +1,157 @@
+/* Marcador y controles compartidos por la partida y la práctica. */
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .game-column {
+  --jugada-oro: #efd197;
+  --jugada-papel: #fff1d7;
+  --jugada-tinta: #211b14;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .game-overview .compact-score {
+  padding: 2px;
+  border: 1px solid #98845f;
+  border-radius: 9px;
+  background: #191813;
+  box-shadow: 0 2px 5px #08070450;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .game-overview .compact-score .score-player {
+  align-self: stretch;
+  align-items: center;
+  gap: clamp(4px, 1.6vw, 10px);
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .compact-score .score-player > span {
+  color: #f4e6cb;
+  font: 600 clamp(12px, 3.2vw, 15px)/1.2 var(--sans);
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .compact-score .score-player > strong {
+  color: var(--jugada-papel);
+  font: 700 clamp(19px, 4.8vw, 26px)/1 Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .compact-score .score-player.is-current {
+  background: #f0dcaf;
+  box-shadow: inset 0 -2px 0 #bd9352;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .compact-score .score-player.is-current > :is(span, strong) {
+  color: var(--jugada-tinta);
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .game-overview .compact-score > .score-target {
+  padding-inline: clamp(5px, 1.4vw, 12px);
+  border: 0;
+  color: #ddc596;
+  font: 700 10px/1.2 var(--sans);
+  letter-spacing: .06em;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .game-overview .game-turn[data-current] {
+  padding: 3px 10px;
+  margin-block: 4px 1px;
+  border: 0;
+  border-radius: 5px;
+  background: #191813ea;
+  color: #ecdec3;
+  box-shadow: none;
+  font: 600 clamp(12px, 3.4vw, 16px)/1.22 var(--sans);
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .game-overview .game-turn[data-current="true"] {
+  color: var(--jugada-papel);
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .game-overview .game-turn[data-current="true"]::before {
+  content: "";
+  display: block;
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--jugada-oro);
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .game-column > .own-zone {
+  background: linear-gradient(to bottom, #13110f62, #13110fcc);
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .own-zone .table-zone-label {
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: #fff4dd;
+  font: 600 clamp(13px, 3.4vw, 16px)/1.2 var(--sans);
+  text-shadow: 0 1px 2px #100c09;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .own-hand > button.selected {
+  z-index: 1;
+  transform: translateY(-4px);
+  outline: 2px solid #fff0c6;
+  outline-offset: 1px;
+  box-shadow: 0 5px 9px #0c09099c;
+}
+
+/* El sello ocupa el borde superior derecho, lejos del rango y el palo. */
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .own-hand > button.selected::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #fff0c6;
+  border-radius: 50%;
+  background: #28231a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8 2.6 2.6L12 5' fill='none' stroke='%23ffe1a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+  pointer-events: none;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .game-column > .action-panel {
+  background: #15140f;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .action-panel .move-controls .play-button:not(:disabled) {
+  border: 1px solid #f6dca4;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fae8c3, #edcf96);
+  box-shadow: inset 0 1px 0 #fff5df, 0 2px 0 #695634;
+  color: var(--jugada-tinta);
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .action-panel .move-controls .play-button:disabled {
+  border: 1px solid #655d4d;
+  border-radius: 9px;
+  background: #39362e;
+  color: #d7ccb6;
+  opacity: 1;
+  box-shadow: none;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) .action-panel .move-controls button:not(:disabled):active {
+  box-shadow: inset 0 1px 3px #0006;
+}
+
+:is(.workspace[data-table-layout], #modal[data-kind="practice"]) :is(.game-overview, .own-hand, .move-controls) button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.is-compact-play .workspace[data-table-layout] .game-overview .game-turn[data-current] {
+  min-height: 18px;
+  margin-block: 1px;
+  padding-block: 1px;
+  font-size: 13px;
+}
+
+@container practice-match (min-width: 470px) and (max-height: 450px) {
+  #modal[data-kind="practice"] .game-overview .game-turn[data-current] {
+    min-height: 18px;
+    margin-block: 1px;
+    padding-block: 1px;
+    font-size: 13px;
+  }
+}

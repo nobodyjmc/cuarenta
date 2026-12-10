@@ -1,4 +1,4 @@
-# Cuarenta · Versión 0.25.2
+# Cuarenta · Versión 0.26.0
 
 Juego ecuatoriano de cartas para jugar contra Don Julio o con otra persona en el mismo dispositivo. Puedes escoger una de seis mesas ilustradas y practicar con una mano guiada. [Jugar en el navegador](https://nobodyjmc.github.io/cuarenta/).
 
@@ -12,7 +12,7 @@ Desde seis cartas, la mesa organiza los naipes en filas y resalta el valor y el 
 
 Cada ciudad tiene un grabado panorámico en la cabecera. Al cambiar el color del paño en **Personalizar mesa**, el grabado adopta ese tono y el juego recuerda la elección para esa ciudad. La etiqueta **Última** identifica la última carta jugada mientras siga en la mesa.
 
-J, Q y K usan la ilustración central de la referencia, con sus rangos y palos legibles en las esquinas. Las cartas numeradas comparten el filete decorativo azul, rojo y dorado.
+Las figuras J, Q y K llevan los grabados originales de la ciudad elegida. Desde la portada, **Cambiar mesa** muestra las seis ciudades y permite probar sus colores con las cartas a la vista.
 
 Al cierre de cada ciclo, el resumen muestra en tamaño legible las cartas que recogió cada jugador, una por una. Solo presenta el total de cartas recogidas; **Omitir conteo** permite avanzar enseguida.
 
